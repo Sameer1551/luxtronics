@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import {
   Cormorant_Garamond,
   JetBrains_Mono,
-  Plus_Jakarta_Sans,
+  PT_Serif,
 } from "next/font/google";
 import { MotionProvider } from "@/components/providers/MotionProvider";
+import { LanguageProvider } from "@/components/providers/LanguageProvider";
 import { StoreProvider } from "@/components/providers/StoreProvider";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -17,10 +18,10 @@ const cormorantGaramond = Cormorant_Garamond({
   display: "swap",
 });
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
+const ptSerif = PT_Serif({
+  variable: "--font-pt-serif",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "700"],
   display: "swap",
 });
 
@@ -45,7 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${cormorantGaramond.variable} ${plusJakartaSans.variable} ${jetBrainsMono.variable} h-full`}
+      className={`${cormorantGaramond.variable} ${ptSerif.variable} ${jetBrainsMono.variable} h-full`}
     >
       <body className="min-h-full flex flex-col bg-bg-primary text-ink-primary font-sans">
         <a
@@ -55,11 +56,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <MotionProvider>
-          <StoreProvider>
-            <Header />
-            <div className="flex-1 flex flex-col">{children}</div>
-            <Footer />
-          </StoreProvider>
+          <LanguageProvider>
+            <StoreProvider>
+              <Header />
+              <div className="flex-1 flex flex-col">{children}</div>
+              <Footer />
+            </StoreProvider>
+          </LanguageProvider>
         </MotionProvider>
       </body>
     </html>

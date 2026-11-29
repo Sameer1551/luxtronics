@@ -18,7 +18,7 @@ interface ShopSearchParams {
   page?: string;
 }
 
-const PAGE_SIZE = 8;
+const PAGE_SIZE = 12;
 
 function buildPageHref(
   params: ShopSearchParams,
@@ -118,7 +118,7 @@ async function ShopCatalogueContent({
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 min-[1600px]:grid-cols-5 min-[1920px]:grid-cols-6 gap-5 xl:gap-6">
             {result.content.map((product) => (
               <ProductCard
                 key={product.id}
@@ -195,7 +195,7 @@ export default function ShopPage({
         fallback={
           <div className="lux-container space-y-6">
             <div className="h-24 rounded-2xl bg-bg-charcoal animate-pulse" />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 min-[1600px]:grid-cols-5 min-[1920px]:grid-cols-6 gap-5 xl:gap-6">
               {Array.from({ length: 8 }).map((_, idx) => (
                 <div
                   key={idx}

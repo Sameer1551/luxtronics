@@ -4,7 +4,6 @@ import type { Product } from "@/types/product";
 import { formatInr } from "@/data/demoProducts";
 import { ICON_DEFAULTS } from "@/lib/tokens";
 import { ProductImage } from "@/components/ui/ProductImage";
-import { WishlistButton } from "@/components/ui/WishlistButton";
 
 interface ProductCardProps {
   product: Product;
@@ -37,11 +36,6 @@ export function ProductCard({
             {product.badge}
           </span>
         )}
-        <WishlistButton
-          productId={product.id}
-          productName={product.name}
-          className="absolute right-3 top-3 h-8 w-8 rounded-full border backdrop-blur-sm"
-        />
       </div>
 
       <div className="flex flex-1 flex-col justify-between p-5">

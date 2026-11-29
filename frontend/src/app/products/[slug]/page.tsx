@@ -2,13 +2,20 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { ALL_DEMO_PRODUCTS, getDemoProductBySlug } from "@/data/demoProducts";
-import { getFrequentlyBoughtTogether, getSimilarProducts } from "@/lib/products";
+import {
+  getCustomersAlsoViewed,
+  getDemoReviewsForProduct,
+  getFrequentlyBoughtTogether,
+  getProductCompatibility,
+  getProductFaqs,
+  getSimilarProducts,
+} from "@/lib/products";
 import { ICON_DEFAULTS } from "@/lib/tokens";
-import { ProductCard } from "@/components/ui/ProductCard";
-import { ProductGallery } from "@/components/product/ProductGallery";
-import { ProductShoppingControls } from "@/components/product/ProductShoppingControls";
-import { ProductInfoTabs } from "@/components/product/ProductInfoTabs";
+import { ProductDetailWorkspace } from "@/components/product/ProductDetailWorkspace";
+import { ProductDetailsSection } from "@/components/product/ProductDetailsSection";
 import { FrequentlyBoughtTogether } from "@/components/product/FrequentlyBoughtTogether";
+import { ProductCarousel } from "@/components/product/ProductCarousel";
+import { ProductReviewsSection } from "@/components/product/ProductReviewsSection";
 import { RecentlyViewedStrip } from "@/components/product/RecentlyViewedStrip";
 
 export function generateStaticParams() {
@@ -29,14 +36,21 @@ export default async function ProductDetailPage({
     notFound();
   }
 
-  const similarProducts = getSimilarProducts(product, 4);
-  const fbtCompanions = getFrequentlyBoughtTogether(product, 2);
+  const alsoViewed = getCustomersAlsoViewed(product, 8);
+  const fbtCompanions = getFrequentlyBoughtTogether(product, 3);
+  const youMayAlsoLike = getSimilarProducts(product, 8);
+  const compatibility = getProductCompatibility(product);
+  const faqs = getProductFaqs(product);
+  const { summary: reviewSummary, reviews } = getDemoReviewsForProduct(product);
 
   return (
-    <main id="main-content" className="flex-1 bg-bg-primary py-10 lg:py-14">
-      <div className="lux-container space-y-12 lg:space-y-16">
+    <main id="main-content" className="flex-1 bg-bg-primary py-8 pb-24 lg:py-12 lg:pb-16">
+      <div className="lux-container space-y-12 lg:space-y-14">
         {/* Breadcrumbs */}
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex flex-wrap items-center gap-2 text-xs text-ink-muted"
+        >
           <Link href="/" className="hover:text-accent-gold transition-colors">
             Home
           </Link>
@@ -57,53 +71,44 @@ export default async function ProductDetailPage({
           </span>
         </nav>
 
-        {/* Primary Gallery + Shopping Controls */}
-        <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
-          <div className="lg:col-span-6">
-            <ProductGallery images={product.images} productName={product.name} />
-          </div>
-          <div className="lg:col-span-6">
-            <ProductShoppingControls product={product} />
-          </div>
-        </div>
+        {/* 3-Column Amazon-Inspired Workspace: Gallery | Product Info | Sticky Purchase */}
+        <ProductDetailWorkspace
+          product={product}
+          averageRating={reviewSummary.averageRating}
+          reviewCount={reviewSummary.totalCount}
+        />
 
-        {/* 5 Product Information Tabs */}
-        <ProductInfoTabs product={product} />
+        {/* Structured Details: Overview, Features, Specs, Compatibility, Box, Warranty, Shipping, FAQ */}
+        <ProductDetailsSection
+          product={product}
+          compatibility={compatibility}
+          faqs={faqs}
+        />
 
-        {/* Frequently Bought Together */}
+        {/* Carousel B: Frequently Bought Together */}
         <FrequentlyBoughtTogether
           currentProduct={product}
           companions={fbtCompanions}
         />
 
-        {/* Similar Products */}
-        <section aria-labelledby="similar-heading" className="space-y-6">
-          <div className="flex items-end justify-between gap-4">
-            <div className="space-y-1">
-              <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent-gold">
-                Related Hardware
-              </p>
-              <h2
-                id="similar-heading"
-                className="font-display text-2xl sm:text-3xl font-medium text-ink-primary"
-              >
-                Similar Products
-              </h2>
-            </div>
-            <Link
-              href={`/shop?category=${encodeURIComponent(product.category)}`}
-              className="text-xs font-medium uppercase tracking-[0.14em] text-accent-gold hover:text-accent-gold-hover"
-            >
-              View Category →
-            </Link>
-          </div>
+        {/* Carousel A: Customers Also Viewed */}
+        <ProductCarousel
+          id="also-viewed-heading"
+          eyebrow="Discovery · Carousel A"
+          title="Customers Also Viewed"
+          products={alsoViewed}
+        />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {similarProducts.map((item) => (
-              <ProductCard key={item.id} product={item} variant="compact" />
-            ))}
-          </div>
-        </section>
+        {/* Carousel C: You May Also Like */}
+        <ProductCarousel
+          id="you-may-like-heading"
+          eyebrow="Related Hardware · Carousel C"
+          title="You May Also Like"
+          products={youMayAlsoLike}
+        />
+
+        {/* Customer Reviews & Ratings (Demo Labelled) */}
+        <ProductReviewsSection summary={reviewSummary} reviews={reviews} />
 
         {/* Recently Viewed Products */}
         <RecentlyViewedStrip currentProductId={product.id} />

@@ -44,7 +44,14 @@ export const BREAKPOINTS = {
 } as const;
 
 export const LAYOUT = {
-  containerMaxWidth: "1360px",
+  containerMaxWidth: "none",
+  containerPadding: {
+    mobile: "18px",
+    tablet: "24px",
+    desktop1280: "36px",
+    desktop1600: "48px",
+    desktop1920: "56px",
+  },
   headerHeightDesktop: "76px",
   headerHeightMobile: "64px",
   sectionSpacingY: {

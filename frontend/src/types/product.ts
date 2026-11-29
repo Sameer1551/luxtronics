@@ -18,7 +18,36 @@ export interface ProductVariant {
   id: string;
   label: string;
   skuSuffix: string;
+  attributes?: Record<string, string>;
+  swatchHex?: string;
   priceDelta?: number;
+  availability?: StockStatus;
+  images?: string[];
+}
+
+export interface ProductFAQ {
+  question: string;
+  answer: string;
+}
+
+export interface ProductReview {
+  id: string;
+  productId: number;
+  author: string;
+  title: string;
+  content: string;
+  rating: 1 | 2 | 3 | 4 | 5;
+  createdAt: string;
+  verifiedPurchase: boolean;
+  helpfulCount: number;
+  isDemo: true;
+}
+
+export interface ReviewSummary {
+  averageRating: number;
+  totalCount: number;
+  distribution: Record<1 | 2 | 3 | 4 | 5, number>;
+  isDemo: true;
 }
 
 export interface Product {
@@ -42,6 +71,12 @@ export interface Product {
   specs: ProductSpec[];
   variants?: ProductVariant[];
   boxContents: string[];
+  compatibility?: string[];
+  warrantyInfo?: string;
+  shippingInfo?: string;
+  faqs?: ProductFAQ[];
+  reviews?: ProductReview[];
+  reviewSummary?: ReviewSummary;
   isDemo: boolean;
 }
 

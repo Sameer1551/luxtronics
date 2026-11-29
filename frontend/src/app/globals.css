@@ -28,7 +28,7 @@
   --lux-status-error: #b84242;
 
   /* Layout */
-  --lux-container-max: 1360px;
+  --lux-container-max: none;
   --lux-header-height: 76px;
 }
 
@@ -55,7 +55,7 @@
   --color-status-error: var(--lux-status-error);
 
   --font-display: var(--font-cormorant), Georgia, serif;
-  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-pt-serif), Georgia, serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
@@ -63,12 +63,14 @@
   html {
     scroll-behavior: smooth;
     color-scheme: dark;
+    overflow-x: clip;
   }
 
   body {
     background-color: var(--lux-bg-primary);
     color: var(--lux-ink-primary);
     font-family: var(--font-sans);
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -86,7 +88,31 @@
 
 .lux-container {
   width: 100%;
-  max-width: var(--lux-container-max);
+  max-width: none;
   margin-inline: auto;
-  padding-inline: clamp(1.25rem, 3vw, 3rem);
+  padding-inline: 1.125rem;
+}
+
+@media (min-width: 768px) {
+  .lux-container {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .lux-container {
+    padding-inline: 2.25rem;
+  }
+}
+
+@media (min-width: 1600px) {
+  .lux-container {
+    padding-inline: 3rem;
+  }
+}
+
+@media (min-width: 1920px) {
+  .lux-container {
+    padding-inline: 3.5rem;
+  }
 }

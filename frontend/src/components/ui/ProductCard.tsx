@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { Product } from "@/types/product";
-import { formatInr } from "@/data/demoProducts";
 import { ICON_DEFAULTS } from "@/lib/tokens";
 import { ProductImage } from "@/components/ui/ProductImage";
+import { PriceText } from "@/components/ui/PriceText";
 
 interface ProductCardProps {
   product: Product;
@@ -73,7 +73,7 @@ export function ProductCard({
         <div className="mt-5 flex items-center justify-between border-t border-border-subtle pt-4">
           <div>
             <p className="font-mono text-base font-medium text-ink-primary">
-              {formatInr(product.sellingPrice)}
+              <PriceText amountInr={product.sellingPrice} />
             </p>
             <p className="text-[11px] text-ink-muted">Demo estimate · Incl. GST</p>
           </div>

@@ -18,9 +18,9 @@ export function Footer() {
         className="pointer-events-none absolute -top-24 left-1/2 h-48 w-[540px] -translate-x-1/2 rounded-full bg-accent-gold/[0.04] blur-[90px]"
       />
 
-      <div className="lux-container relative pt-14 pb-10 lg:pt-20 lg:pb-12">
+      <div className="lux-container relative pt-10 pb-8 lg:pt-12 lg:pb-10">
         {/* Editorial Statement Band */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-b border-border-subtle pb-10 lg:pb-12">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-b border-border-subtle pb-8">
           <div className="max-w-xl space-y-2">
             <p className="text-xs font-medium tracking-wide text-accent-gold">
               The Electronics Edit
@@ -40,7 +40,7 @@ export function Footer() {
         </div>
 
         {/* Main Footer Grid */}
-        <div className="grid gap-12 py-12 lg:grid-cols-12 lg:gap-10">
+        <div className="grid gap-10 py-8 lg:py-10 lg:grid-cols-12">
           {/* Brand & Direct Contact Column */}
           <div className="lg:col-span-4 space-y-6">
             <Link href="/" className="inline-flex items-center gap-3 group">

@@ -32,6 +32,27 @@
   --lux-header-height: 76px;
 }
 
+:root[data-theme="light"] {
+  --lux-bg-primary: #faf8f5;
+  --lux-bg-charcoal: #f2efe9;
+  --lux-bg-elevated: #ffffff;
+  --lux-bg-surface-hover: #eae5dc;
+
+  --lux-ink-primary: #161618;
+  --lux-ink-secondary: #4a4742;
+  --lux-ink-muted: #78736a;
+
+  --lux-accent-gold: #a8833d;
+  --lux-accent-gold-hover: #8f6d2e;
+  --lux-accent-gold-muted: rgba(168, 131, 61, 0.14);
+  --lux-accent-gold-border: rgba(168, 131, 61, 0.4);
+
+  --lux-border-subtle: rgba(22, 22, 24, 0.1);
+  --lux-border-strong: rgba(22, 22, 24, 0.2);
+
+  color-scheme: light;
+}
+
 @theme inline {
   --color-bg-primary: var(--lux-bg-primary);
   --color-bg-charcoal: var(--lux-bg-charcoal);
@@ -115,4 +136,13 @@
   .lux-container {
     padding-inline: 3.5rem;
   }
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

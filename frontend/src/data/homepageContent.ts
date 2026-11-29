@@ -148,6 +148,23 @@ export const MASTER_DEMONSTRATIONS: DemonstrationItem[] = [
       { label: "Grade", value: "Job-Site" },
     ],
   },
+  {
+    index: "04",
+    category: "Studio Audio",
+    title: "Reference acoustics without distraction.",
+    subtitle:
+      "45dB hybrid active noise cancellation paired with 40mm dynamic drivers and 60-hour wireless endurance.",
+    productSlug: "luxtronics-studio-anc-headphones",
+    productName: "Studio ANC Headphones",
+    demoPriceInr: 12999,
+    image: "/images/products/anc-headphones.jpg",
+    specs: [
+      { label: "Drivers", value: "40mm Dynamic" },
+      { label: "ANC Depth", value: "Up to 45dB" },
+      { label: "Battery", value: "60 Hours" },
+      { label: "Codec", value: "LDAC / AAC" },
+    ],
+  },
 ];
 
 export const LUXTRONICS_STANDARD_PILLARS: StandardPillar[] = [

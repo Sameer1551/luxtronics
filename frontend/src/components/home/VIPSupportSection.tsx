@@ -7,10 +7,10 @@ export function VIPSupportSection() {
   return (
     <section
       aria-labelledby="vip-support-heading"
-      className="bg-bg-primary py-14 lg:py-20"
+      className="bg-bg-primary py-8 lg:py-10"
     >
       <div className="lux-container">
-        <div className="rounded-2xl border border-accent-gold-border/60 bg-bg-charcoal px-6 py-10 sm:px-10 lg:px-14 lg:py-12 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+        <div className="rounded-2xl border border-accent-gold-border/60 bg-bg-charcoal px-6 py-8 sm:px-10 lg:px-12 lg:py-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="max-w-2xl space-y-3">
             <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent-gold">
               Direct Client Advisory &amp; VIP Support

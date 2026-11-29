@@ -11,9 +11,10 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
-import { ALL_DEMO_PRODUCTS, formatInr } from "@/data/demoProducts";
+import { ALL_DEMO_PRODUCTS } from "@/data/demoProducts";
 import { ICON_DEFAULTS } from "@/lib/tokens";
 import { ProductImage } from "@/components/ui/ProductImage";
+import { PriceText } from "@/components/ui/PriceText";
 
 interface HeaderSearchProps {
   compact?: boolean;
@@ -203,7 +204,7 @@ export function HeaderSearch({
                       </p>
                     </div>
                     <span className="shrink-0 font-mono text-xs font-medium text-accent-gold">
-                      {formatInr(product.sellingPrice)}
+                      <PriceText amountInr={product.sellingPrice} />
                     </span>
                   </Link>
                 );

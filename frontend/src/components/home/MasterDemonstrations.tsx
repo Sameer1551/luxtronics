@@ -1,17 +1,17 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { formatInr } from "@/data/demoProducts";
 import { MASTER_DEMONSTRATIONS } from "@/data/homepageContent";
 import { ICON_DEFAULTS } from "@/lib/tokens";
 import { ProductImage } from "@/components/ui/ProductImage";
+import { PriceText } from "@/components/ui/PriceText";
 
 export function MasterDemonstrations() {
   return (
     <section
       aria-labelledby="demonstrations-heading"
-      className="border-b border-border-subtle bg-bg-charcoal py-14 lg:py-20"
+      className="border-b border-border-subtle bg-bg-charcoal py-8 lg:py-10"
     >
-      <div className="lux-container space-y-10">
+      <div className="lux-container space-y-6 lg:space-y-7">
         <div className="max-w-2xl space-y-2.5">
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent-gold">
             Tested in the field
@@ -24,11 +24,11 @@ export function MasterDemonstrations() {
           </h2>
           <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
             Manufacturer-engineered projector optics, modular magnetic ecosystems,
-            and extreme job-site endurance.
+            job-site endurance, and studio-grade acoustics.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 xl:gap-6">
           {MASTER_DEMONSTRATIONS.map((demo) => (
             <article
               key={demo.index}
@@ -43,12 +43,12 @@ export function MasterDemonstrations() {
                     height={450}
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                   />
-                  <div className="absolute inset-x-3 top-3 flex items-center justify-between">
-                    <span className="rounded-full border border-border-strong bg-bg-primary/90 px-3 py-1 text-[10px] font-mono uppercase tracking-wider text-accent-gold">
+                  <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+                    <span className="truncate rounded-full border border-border-strong bg-bg-primary/90 px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-accent-gold">
                       {demo.index} — {demo.category}
                     </span>
-                    <span className="rounded-full border border-border-subtle bg-bg-primary/90 px-2.5 py-1 font-mono text-xs text-ink-primary">
-                      {formatInr(demo.demoPriceInr)}
+                    <span className="shrink-0 rounded-full border border-border-subtle bg-bg-primary/90 px-2.5 py-1 font-mono text-xs text-ink-primary">
+                      <PriceText amountInr={demo.demoPriceInr} />
                     </span>
                   </div>
                 </div>
@@ -101,4 +101,3 @@ export function MasterDemonstrations() {
     </section>
   );
 }
-

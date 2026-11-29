@@ -29,7 +29,7 @@ export function ProductDetailsSection({
   return (
     <section
       aria-labelledby="product-details-heading"
-      className="space-y-8 border-t border-border-subtle pt-12"
+      className="space-y-6 border-t border-border-subtle pt-8 lg:pt-10"
     >
       <div className="space-y-1.5">
         <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent-gold">

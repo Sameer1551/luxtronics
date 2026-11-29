@@ -3,10 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Check, Plus, ShoppingBag } from "lucide-react";
-import { formatInr } from "@/data/demoProducts";
 import type { Product } from "@/types/product";
 import { ICON_DEFAULTS } from "@/lib/tokens";
 import { useStore } from "@/components/providers/StoreProvider";
+import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { ProductImage } from "@/components/ui/ProductImage";
 
 interface FrequentlyBoughtTogetherProps {
@@ -19,6 +19,7 @@ export function FrequentlyBoughtTogether({
   companions,
 }: FrequentlyBoughtTogetherProps) {
   const { addToCart } = useStore();
+  const { formatPrice } = useCurrency();
   const [selectedIds, setSelectedIds] = useState<number[]>(() => [
     currentProduct.id,
     ...companions.map((c) => c.id),
@@ -117,7 +118,7 @@ export function FrequentlyBoughtTogether({
                     <Link href={`/products/${item.slug}`}>{item.name}</Link>
                   </p>
                   <p className="mt-0.5 font-mono text-xs text-ink-secondary">
-                    {formatInr(item.sellingPrice)}
+                    {formatPrice(item.sellingPrice)}
                   </p>
                 </div>
               </div>
@@ -131,7 +132,7 @@ export function FrequentlyBoughtTogether({
               Combined Demo Total ({activeItems.length} selected)
             </p>
             <p className="mt-1 font-mono text-2xl font-medium text-ink-primary">
-              {formatInr(bundleTotal)}
+              {formatPrice(bundleTotal)}
             </p>
           </div>
 

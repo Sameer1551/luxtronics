@@ -8,9 +8,9 @@ export function LuxtronicsStandard() {
   return (
     <section
       aria-labelledby="standard-heading"
-      className="border-b border-border-subtle bg-bg-charcoal py-14 lg:py-20"
+      className="border-b border-border-subtle bg-bg-charcoal py-8 lg:py-10"
     >
-      <div className="lux-container space-y-10">
+      <div className="lux-container space-y-6 lg:space-y-7">
         <div className="max-w-2xl space-y-2.5">
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent-gold">
             The Luxtronics Standard

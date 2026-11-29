@@ -2,12 +2,14 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { ALL_DEMO_PRODUCTS, formatInr } from "@/data/demoProducts";
+import { ALL_DEMO_PRODUCTS } from "@/data/demoProducts";
 import { useStore } from "@/components/providers/StoreProvider";
+import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { ProductImage } from "@/components/ui/ProductImage";
 
 export function RecentlyViewedStrip({ currentProductId }: { currentProductId: number }) {
   const { recentlyViewed, recordRecentlyViewed } = useStore();
+  const { formatPrice } = useCurrency();
 
   useEffect(() => {
     recordRecentlyViewed(currentProductId);
@@ -56,7 +58,7 @@ export function RecentlyViewedStrip({ currentProductId }: { currentProductId: nu
               {item.name}
             </p>
             <p className="mt-0.5 font-mono text-xs text-ink-secondary">
-              {formatInr(item.sellingPrice)}
+              {formatPrice(item.sellingPrice)}
             </p>
           </Link>
         ))}

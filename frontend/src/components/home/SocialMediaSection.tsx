@@ -7,9 +7,9 @@ export function SocialMediaSection() {
   return (
     <section
       aria-labelledby="social-heading"
-      className="border-b border-border-subtle bg-bg-charcoal py-14 lg:py-20"
+      className="border-b border-border-subtle bg-bg-charcoal py-8 lg:py-10"
     >
-      <div className="lux-container space-y-8">
+      <div className="lux-container space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-2">
             <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent-gold">

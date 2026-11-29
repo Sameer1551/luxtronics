@@ -13,9 +13,9 @@ export function MarketplaceSection() {
   return (
     <section
       aria-labelledby="marketplaces-heading"
-      className="border-b border-border-subtle bg-bg-primary py-14 lg:py-20"
+      className="border-b border-border-subtle bg-bg-primary py-8 lg:py-10"
     >
-      <div className="lux-container space-y-10">
+      <div className="lux-container space-y-6 lg:space-y-7">
         <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7 space-y-2.5">
             <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent-gold">

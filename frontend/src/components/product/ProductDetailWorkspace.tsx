@@ -14,11 +14,11 @@ import {
   Star,
   Truck,
 } from "lucide-react";
-import { formatInr } from "@/data/demoProducts";
 import { BRAND_INFO } from "@/data/homepageContent";
 import type { Product, ProductVariant } from "@/types/product";
 import { ICON_DEFAULTS } from "@/lib/tokens";
 import { useStore } from "@/components/providers/StoreProvider";
+import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { ProductGallery } from "@/components/product/ProductGallery";
 
 interface ProductDetailWorkspaceProps {
@@ -33,6 +33,7 @@ export function ProductDetailWorkspace({
   reviewCount,
 }: ProductDetailWorkspaceProps) {
   const { addToCart } = useStore();
+  const { formatPrice } = useCurrency();
   const variants = product.variants ?? [];
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | undefined>(
     variants[0]
@@ -127,7 +128,7 @@ export function ProductDetailWorkspace({
           <div className="space-y-1.5 border-b border-border-subtle pb-4">
             <div className="flex flex-wrap items-baseline gap-3">
               <span className="font-mono text-2xl sm:text-3xl font-medium text-ink-primary">
-                {formatInr(effectivePrice)}
+                {formatPrice(effectivePrice)}
               </span>
               <span className="rounded-full border border-accent-gold-border bg-accent-gold-muted px-2.5 py-0.5 text-[11px] font-medium text-accent-gold">
                 {isUnavailable ? "Unavailable" : "Demo Availability"}
@@ -221,7 +222,7 @@ export function ProductDetailWorkspace({
         >
           <div className="space-y-1 border-b border-border-subtle pb-4">
             <p className="font-mono text-2xl font-medium text-ink-primary">
-              {formatInr(effectivePrice)}
+              {formatPrice(effectivePrice)}
             </p>
             <p className="text-xs font-medium text-accent-gold">
               {isUnavailable ? "Currently Unavailable" : "Demo Stock Ready"}
@@ -370,7 +371,7 @@ export function ProductDetailWorkspace({
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="font-mono text-base font-medium text-ink-primary">
-              {formatInr(effectivePrice)}
+              {formatPrice(effectivePrice)}
             </p>
             <p className="text-[10px] text-ink-muted truncate max-w-[160px]">
               {selectedVariant ? selectedVariant.label : product.name}

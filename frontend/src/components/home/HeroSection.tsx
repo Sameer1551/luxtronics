@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { ArrowRight, ShieldCheck } from "lucide-react";
-import { DEMO_FLAGSHIP_PHONES, formatInr } from "@/data/demoProducts";
+import { DEMO_FLAGSHIP_PHONES } from "@/data/demoProducts";
 import { HERO_CONTENT } from "@/data/homepageContent";
 import { ICON_DEFAULTS } from "@/lib/tokens";
 import { ProductImage } from "@/components/ui/ProductImage";
+import { PriceText } from "@/components/ui/PriceText";
 
 export function HeroSection() {
   const leadDevice = DEMO_FLAGSHIP_PHONES[0];
@@ -12,7 +13,7 @@ export function HeroSection() {
   return (
     <section
       aria-labelledby="hero-heading"
-      className="relative overflow-hidden border-b border-border-subtle bg-bg-primary py-12 sm:py-16 lg:py-20"
+      className="relative overflow-hidden border-b border-border-subtle bg-bg-primary py-8 sm:py-10 lg:py-12"
     >
       {/* Subtle ambient studio glow */}
       <div
@@ -117,7 +118,7 @@ export function HeroSection() {
                 <p className="text-xs text-ink-muted">220 lm Projector · Dimensity 8200</p>
               </div>
               <span className="font-mono text-sm text-ink-primary">
-                {formatInr(leadDevice.sellingPrice)}
+                <PriceText amountInr={leadDevice.sellingPrice} />
               </span>
             </div>
           </Link>
@@ -154,7 +155,7 @@ export function HeroSection() {
                     </p>
                   </div>
                   <span className="shrink-0 font-mono text-xs text-ink-primary">
-                    {formatInr(device.sellingPrice)}
+                    <PriceText amountInr={device.sellingPrice} />
                   </span>
                 </div>
               </Link>

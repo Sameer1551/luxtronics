@@ -19,6 +19,7 @@ import { cn } from "@/lib/cn";
 import { useStore } from "@/components/providers/StoreProvider";
 import { LocationSelector } from "@/components/layout/LocationSelector";
 import { LanguageSelector } from "@/components/layout/LanguageSelector";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { HeaderSearch } from "@/components/layout/HeaderSearch";
 import { CategoryDropdown } from "@/components/layout/CategoryDropdown";
 import { MobileNavigationDrawer } from "@/components/layout/MobileNavigationDrawer";
@@ -173,6 +174,7 @@ export function Header() {
             </Link>
 
             <LanguageSelector />
+            <ThemeToggle />
 
             <Link
               href="/cart"
@@ -187,9 +189,10 @@ export function Header() {
             </Link>
           </div>
 
-          {/* Mobile Right: Language, Search Icon & Bag Icon */}
-          <div className="flex lg:hidden items-center gap-2">
+          {/* Mobile Right: Language, Theme, Search Icon & Bag Icon */}
+          <div className="flex lg:hidden items-center gap-1.5">
             <LanguageSelector compact />
+            <ThemeToggle />
 
             <button
               type="button"

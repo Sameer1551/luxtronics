@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
@@ -24,7 +25,7 @@ export function generateStaticParams() {
   }));
 }
 
-export default async function ProductDetailPage({
+async function ProductDetailContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -44,75 +45,98 @@ export default async function ProductDetailPage({
   const { summary: reviewSummary, reviews } = getDemoReviewsForProduct(product);
 
   return (
-    <main id="main-content" className="flex-1 bg-bg-primary py-8 pb-24 lg:py-12 lg:pb-16">
-      <div className="lux-container space-y-12 lg:space-y-14">
-        {/* Breadcrumbs */}
-        <nav
-          aria-label="Breadcrumb"
-          className="flex flex-wrap items-center gap-2 text-xs text-ink-muted"
+    <div className="lux-container space-y-8 lg:space-y-10">
+      {/* Breadcrumbs */}
+      <nav
+        aria-label="Breadcrumb"
+        className="flex flex-wrap items-center gap-2 text-xs text-ink-muted"
+      >
+        <Link href="/" className="hover:text-accent-gold transition-colors">
+          Home
+        </Link>
+        <ChevronRight size={13} strokeWidth={ICON_DEFAULTS.strokeWidth} aria-hidden="true" />
+        <Link href="/shop" className="hover:text-accent-gold transition-colors">
+          Shop
+        </Link>
+        <ChevronRight size={13} strokeWidth={ICON_DEFAULTS.strokeWidth} aria-hidden="true" />
+        <Link
+          href={`/shop?category=${encodeURIComponent(product.category)}`}
+          className="hover:text-accent-gold transition-colors"
         >
-          <Link href="/" className="hover:text-accent-gold transition-colors">
-            Home
-          </Link>
-          <ChevronRight size={13} strokeWidth={ICON_DEFAULTS.strokeWidth} aria-hidden="true" />
-          <Link href="/shop" className="hover:text-accent-gold transition-colors">
-            Shop
-          </Link>
-          <ChevronRight size={13} strokeWidth={ICON_DEFAULTS.strokeWidth} aria-hidden="true" />
-          <Link
-            href={`/shop?category=${encodeURIComponent(product.category)}`}
-            className="hover:text-accent-gold transition-colors"
-          >
-            {product.category}
-          </Link>
-          <ChevronRight size={13} strokeWidth={ICON_DEFAULTS.strokeWidth} aria-hidden="true" />
-          <span className="text-ink-primary truncate max-w-[260px] sm:max-w-none">
-            {product.name}
-          </span>
-        </nav>
+          {product.category}
+        </Link>
+        <ChevronRight size={13} strokeWidth={ICON_DEFAULTS.strokeWidth} aria-hidden="true" />
+        <span className="text-ink-primary truncate max-w-[260px] sm:max-w-none">
+          {product.name}
+        </span>
+      </nav>
 
-        {/* 3-Column Amazon-Inspired Workspace: Gallery | Product Info | Sticky Purchase */}
-        <ProductDetailWorkspace
-          product={product}
-          averageRating={reviewSummary.averageRating}
-          reviewCount={reviewSummary.totalCount}
-        />
+      {/* 3-Column Amazon-Inspired Workspace: Gallery | Product Info | Sticky Purchase */}
+      <ProductDetailWorkspace
+        product={product}
+        averageRating={reviewSummary.averageRating}
+        reviewCount={reviewSummary.totalCount}
+      />
 
-        {/* Structured Details: Overview, Features, Specs, Compatibility, Box, Warranty, Shipping, FAQ */}
-        <ProductDetailsSection
-          product={product}
-          compatibility={compatibility}
-          faqs={faqs}
-        />
+      {/* Structured Details: Overview, Features, Specs, Compatibility, Box, Warranty, Shipping, FAQ */}
+      <ProductDetailsSection
+        product={product}
+        compatibility={compatibility}
+        faqs={faqs}
+      />
 
-        {/* Carousel B: Frequently Bought Together */}
-        <FrequentlyBoughtTogether
-          currentProduct={product}
-          companions={fbtCompanions}
-        />
+      {/* Carousel B: Frequently Bought Together */}
+      <FrequentlyBoughtTogether
+        currentProduct={product}
+        companions={fbtCompanions}
+      />
 
-        {/* Carousel A: Customers Also Viewed */}
-        <ProductCarousel
-          id="also-viewed-heading"
-          eyebrow="Discovery · Carousel A"
-          title="Customers Also Viewed"
-          products={alsoViewed}
-        />
+      {/* Carousel A: Customers Also Viewed */}
+      <ProductCarousel
+        id="also-viewed-heading"
+        eyebrow="Discovery · Carousel A"
+        title="Customers Also Viewed"
+        products={alsoViewed}
+      />
 
-        {/* Carousel C: You May Also Like */}
-        <ProductCarousel
-          id="you-may-like-heading"
-          eyebrow="Related Hardware · Carousel C"
-          title="You May Also Like"
-          products={youMayAlsoLike}
-        />
+      {/* Carousel C: You May Also Like */}
+      <ProductCarousel
+        id="you-may-like-heading"
+        eyebrow="Related Hardware · Carousel C"
+        title="You May Also Like"
+        products={youMayAlsoLike}
+      />
 
-        {/* Customer Reviews & Ratings (Demo Labelled) */}
-        <ProductReviewsSection summary={reviewSummary} reviews={reviews} />
+      {/* Customer Reviews & Ratings (Demo Labelled) */}
+      <ProductReviewsSection summary={reviewSummary} reviews={reviews} />
 
-        {/* Recently Viewed Products */}
-        <RecentlyViewedStrip currentProductId={product.id} />
-      </div>
+      {/* Recently Viewed Products */}
+      <RecentlyViewedStrip currentProductId={product.id} />
+    </div>
+  );
+}
+
+export default function ProductDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <main id="main-content" className="flex-1 bg-bg-primary py-6 pb-20 lg:py-9 lg:pb-12">
+      <Suspense
+        fallback={
+          <div className="lux-container space-y-8">
+            <div className="h-5 w-64 rounded bg-bg-charcoal animate-pulse" />
+            <div className="grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(270px,0.68fr)]">
+              <div className="aspect-square rounded-2xl bg-bg-charcoal animate-pulse" />
+              <div className="h-96 rounded-2xl bg-bg-charcoal animate-pulse" />
+              <div className="h-96 rounded-2xl bg-bg-charcoal animate-pulse" />
+            </div>
+          </div>
+        }
+      >
+        <ProductDetailContent params={params} />
+      </Suspense>
     </main>
   );
 }

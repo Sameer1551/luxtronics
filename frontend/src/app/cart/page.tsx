@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { MessageCircle, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
-import { ALL_DEMO_PRODUCTS, formatInr } from "@/data/demoProducts";
+import { ALL_DEMO_PRODUCTS } from "@/data/demoProducts";
 import { BRAND_INFO } from "@/data/homepageContent";
 import { ICON_DEFAULTS } from "@/lib/tokens";
 import { useStore } from "@/components/providers/StoreProvider";
+import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { ProductImage } from "@/components/ui/ProductImage";
 
 export default function CartPage() {
+  const { formatPrice } = useCurrency();
   const {
     cart,
     cartCount,
@@ -111,7 +113,7 @@ export default function CartPage() {
                       </div>
 
                       <p className="font-mono text-base font-medium text-ink-primary shrink-0">
-                        {formatInr(entry.unitPrice * entry.quantity)}
+                        {formatPrice(entry.unitPrice * entry.quantity)}
                       </p>
                     </div>
 
@@ -176,7 +178,7 @@ export default function CartPage() {
                 <div className="flex items-center justify-between text-ink-secondary">
                   <span>Demo Subtotal ({cartCount} items)</span>
                   <span className="font-mono text-ink-primary">
-                    {formatInr(cartSubtotal)}
+                    {formatPrice(cartSubtotal)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-ink-secondary">

@@ -72,7 +72,7 @@ export function ProductReviewsSection({
     <section
       id="customer-reviews"
       aria-labelledby="reviews-heading"
-      className="space-y-6 border-t border-border-subtle pt-12"
+      className="space-y-6 border-t border-border-subtle pt-8 lg:pt-10"
     >
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1">

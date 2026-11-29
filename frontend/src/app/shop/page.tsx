@@ -66,8 +66,8 @@ async function ShopCatalogueContent({
   const endItem = Math.min(result.totalElements, (result.page + 1) * PAGE_SIZE);
 
   return (
-    <div className="lux-container space-y-8">
-      <div className="space-y-2 border-b border-border-subtle pb-6">
+    <div className="lux-container space-y-6">
+      <div className="space-y-2 border-b border-border-subtle pb-5">
         <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent-gold">
           The Electronics Edit · Catalogue
         </p>
@@ -190,7 +190,7 @@ export default function ShopPage({
   searchParams: Promise<ShopSearchParams>;
 }) {
   return (
-    <main id="main-content" className="flex-1 bg-bg-primary py-12 lg:py-16">
+    <main id="main-content" className="flex-1 bg-bg-primary py-8 lg:py-10">
       <Suspense
         fallback={
           <div className="lux-container space-y-6">

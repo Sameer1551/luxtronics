@@ -5,7 +5,9 @@ import {
   PT_Serif,
 } from "next/font/google";
 import { MotionProvider } from "@/components/providers/MotionProvider";
+import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { LanguageProvider } from "@/components/providers/LanguageProvider";
+import { CurrencyProvider } from "@/components/providers/CurrencyProvider";
 import { StoreProvider } from "@/components/providers/StoreProvider";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -56,13 +58,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <MotionProvider>
-          <LanguageProvider>
-            <StoreProvider>
-              <Header />
-              <div className="flex-1 flex flex-col">{children}</div>
-              <Footer />
-            </StoreProvider>
-          </LanguageProvider>
+          <ThemeProvider>
+            <LanguageProvider>
+              <CurrencyProvider>
+                <StoreProvider>
+                  <Header />
+                  <div className="flex-1 flex flex-col">{children}</div>
+                  <Footer />
+                </StoreProvider>
+              </CurrencyProvider>
+            </LanguageProvider>
+          </ThemeProvider>
         </MotionProvider>
       </body>
     </html>

@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+:root {
+  /* Dark Luxury Surface Tokens */
+  --lux-bg-primary: #09090b;
+  --lux-bg-charcoal: #121216;
+  --lux-bg-elevated: #18181d;
+  --lux-bg-surface-hover: #1f1f26;
+
+  /* Ink / Text Tokens */
+  --lux-ink-primary: #f5f3ee;
+  --lux-ink-secondary: #b3aea4;
+  --lux-ink-muted: #7d786e;
+
+  /* Champagne Gold Accent (restrained) */
+  --lux-accent-gold: #c8a96a;
+  --lux-accent-gold-hover: #d6ba80;
+  --lux-accent-gold-muted: rgba(200, 169, 106, 0.14);
+  --lux-accent-gold-border: rgba(200, 169, 106, 0.35);
+
+  /* Hairline Borders */
+  --lux-border-subtle: rgba(255, 255, 255, 0.08);
+  --lux-border-strong: rgba(255, 255, 255, 0.16);
+
+  /* Semantic Status */
+  --lux-status-success: #3b8b63;
+  --lux-status-warning: #c68b2c;
+  --lux-status-error: #b84242;
+
+  /* Layout */
+  --lux-container-max: 1360px;
+  --lux-header-height: 76px;
+}
+
+@theme inline {
+  --color-bg-primary: var(--lux-bg-primary);
+  --color-bg-charcoal: var(--lux-bg-charcoal);
+  --color-bg-elevated: var(--lux-bg-elevated);
+  --color-bg-surface-hover: var(--lux-bg-surface-hover);
+
+  --color-ink-primary: var(--lux-ink-primary);
+  --color-ink-secondary: var(--lux-ink-secondary);
+  --color-ink-muted: var(--lux-ink-muted);
+
+  --color-accent-gold: var(--lux-accent-gold);
+  --color-accent-gold-hover: var(--lux-accent-gold-hover);
+  --color-accent-gold-muted: var(--lux-accent-gold-muted);
+  --color-accent-gold-border: var(--lux-accent-gold-border);
+
+  --color-border-subtle: var(--lux-border-subtle);
+  --color-border-strong: var(--lux-border-strong);
+
+  --color-status-success: var(--lux-status-success);
+  --color-status-warning: var(--lux-status-warning);
+  --color-status-error: var(--lux-status-error);
+
+  --font-display: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--lux-bg-primary);
+    color: var(--lux-ink-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--lux-accent-gold-muted);
+    color: var(--lux-ink-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--lux-accent-gold);
+    outline-offset: 2px;
+  }
+}
+
+.lux-container {
+  width: 100%;
+  max-width: var(--lux-container-max);
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 3vw, 3rem);
+}

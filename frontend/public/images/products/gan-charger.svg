@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600" fill="none">
+  <rect width="600" height="600" fill="#121216"/>
+  <ellipse cx="300" cy="440" rx="130" ry="20" fill="#09090B" stroke="#26262E"/>
+  <rect x="215" y="185" width="170" height="220" rx="22" fill="#1B1B22" stroke="#34343E" stroke-width="2"/>
+  <rect x="255" y="245" width="90" height="18" rx="9" fill="#09090B" stroke="#C8A96A" stroke-opacity="0.6"/>
+  <rect x="255" y="285" width="90" height="18" rx="9" fill="#09090B" stroke="#C8A96A" stroke-opacity="0.6"/>
+  <text x="300" y="360" text-anchor="middle" fill="#C8A96A" font-family="monospace" font-size="12" letter-spacing="2">100W GaN PD</text>
+</svg>
+

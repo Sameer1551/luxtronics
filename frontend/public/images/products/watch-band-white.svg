@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600" fill="none">
+  <rect width="600" height="600" fill="#121216"/>
+  <ellipse cx="300" cy="458" rx="120" ry="18" fill="#09090B" stroke="#26262E"/>
+  <rect x="266" y="130" width="68" height="120" rx="14" fill="#EAE6DF" stroke="#C8A96A" stroke-opacity="0.4" stroke-width="1.5"/>
+  <rect x="266" y="328" width="68" height="120" rx="14" fill="#EAE6DF" stroke="#C8A96A" stroke-opacity="0.4" stroke-width="1.5"/>
+  <circle cx="300" cy="288" r="56" fill="#18181D" stroke="#C8A96A" stroke-opacity="0.55" stroke-width="2"/>
+  <text x="300" y="293" text-anchor="middle" fill="#F5F3EE" font-family="monospace" font-size="11" letter-spacing="2">SILICA EDITION</text>
+</svg>
+

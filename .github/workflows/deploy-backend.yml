@@ -1,0 +1,10 @@
+# PLACEHOLDER (Part 2 §22.5): merge to main -> ECR, Flyway migrate, staging deploy, manual approval, production.
+# Manual trigger only until the ticket that builds it lands (LUX-022 activates the §22.5 workflows).
+name: deploy-backend
+on:
+  workflow_dispatch:
+jobs:
+  placeholder:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "deploy-backend is not implemented yet. See Part 2 §22.5."

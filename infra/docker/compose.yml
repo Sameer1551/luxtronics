@@ -1,0 +1,56 @@
+# Local Launch profile (Part 2 §25.5): postgres:18, imgproxy, minio, wiremock, mailpit.
+# Valkey and Meilisearch profiles exist in the plan but stay OFF until a measured trigger adopts them (D-06, D-07).
+# Values below are LOCAL-ONLY development defaults. Never reuse them anywhere else; real secrets never enter this repo.
+name: luxtronics-local
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-luxtronics}
+      POSTGRES_USER: ${POSTGRES_USER:-luxtronics}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-only}
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    image: minio/minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-local-dev-only}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-local-dev-only-change}
+    ports: ["9000:9000", "9001:9001"]
+    volumes: ["miniodata:/data"]
+
+  imgproxy:
+    image: ghcr.io/imgproxy/imgproxy:latest
+    environment:
+      # Signing key/salt come from the environment; the backend signs URLs, the storefront never holds the key (§25.3 lib/images.ts).
+      IMGPROXY_KEY: ${IMGPROXY_KEY:-}
+      IMGPROXY_SALT: ${IMGPROXY_SALT:-}
+      IMGPROXY_USE_S3: "true"
+      IMGPROXY_S3_ENDPOINT: http://minio:9000
+    ports: ["8081:8080"]
+    depends_on: [minio]
+
+  wiremock:
+    image: wiremock/wiremock
+    # Supplier, payment, shipping and SMS stubs. Sunsky createOrder is NEVER called live: WireMock only (rule 4).
+    ports: ["8089:8080"]
+    volumes:
+      - ../../backend/app/src/test/resources/wiremock:/home/wiremock:ro
+
+  mailpit:
+    image: axllent/mailpit
+    ports: ["8025:8025", "1025:1025"]
+
+volumes:
+  pgdata:
+  miniodata:

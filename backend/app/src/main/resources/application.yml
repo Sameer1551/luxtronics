@@ -1,0 +1,4 @@
+# Shared defaults (Part 2 section 25.4). Role and environment overrides live in application-<profile>.yml.
+spring:
+  application:
+    name: luxtronics

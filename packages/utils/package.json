@@ -1,0 +1,10 @@
+{
+  "name": "@lux/utils",
+  "version": "0.0.0",
+  "private": true,
+  "description": "INR/IST formatting, GSTIN, pincode and phone checks, Zod schemas (Part 2 §25.3). Placeholder; no logic yet.",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc --noEmit" },
+  "devDependencies": { "@lux/config": "workspace:*", "typescript": "^5" }
+}

@@ -1,0 +1,9 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Luxtronics API",
+    "version": "0.0.0",
+    "description": "Placeholder snapshot. Replaced by the springdoc export of the backend build (infra/scripts/export-openapi.sh). CI fails if it is out of date."
+  },
+  "paths": {}
+}

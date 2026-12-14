@@ -1,0 +1,39 @@
+name: Ticket (LUX-xxx)
+description: A planned work item. Fields follow Handbook §19 and Part 2 §24.5.
+title: "LUX-xxx: "
+labels: ["ticket"]
+body:
+  - type: input
+    id: scope
+    attributes: { label: Scope (Launch / Growth / Scale), description: "Exactly one. Do not start Growth or Scale while a Launch item is unfinished." }
+    validations: { required: true }
+  - type: textarea
+    id: goal
+    attributes: { label: Problem and user outcome }
+    validations: { required: true }
+  - type: textarea
+    id: inout
+    attributes: { label: In scope / out of scope }
+  - type: textarea
+    id: ac
+    attributes: { label: Acceptance criteria, description: "List the REQ rows of Part 2 §24.6 this satisfies." }
+    validations: { required: true }
+  - type: textarea
+    id: tests
+    attributes: { label: Test cases, description: "Success, failure, edge cases, regression. Write first for money, tax, signing, publishing, permissions, OTP." }
+  - type: textarea
+    id: risk
+    attributes: { label: Dependencies, data/API changes, security and privacy impact, rollback }
+  - type: checkboxes
+    id: dod
+    attributes:
+      label: Definition of done (Handbook §19)
+      options:
+        - label: Acceptance criteria met and code reviewed
+        - label: Unit and integration tests pass; failure states handled
+        - label: Logs/metrics for operationally important paths
+        - label: Security and authorization checked
+        - label: Migrations included (expand and contract)
+        - label: Docs updated (ARCHITECTURE, API_CONTRACT, DATABASE_SCHEMA, runbooks)
+        - label: Works in a clean environment; no unresolved high-severity defect
+        - label: Evidence (demo or output) attached

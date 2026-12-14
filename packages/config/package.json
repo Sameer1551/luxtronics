@@ -1,0 +1,12 @@
+{
+  "name": "@lux/config",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shared ESLint, TypeScript and Tailwind presets (Part 2 §25.3).",
+  "exports": {
+    "./tsconfig/base.json": "./tsconfig/base.json",
+    "./tsconfig/nextjs.json": "./tsconfig/nextjs.json",
+    "./eslint": "./eslint/index.mjs",
+    "./tailwind/theme.css": "./tailwind/theme.css"
+  }
+}

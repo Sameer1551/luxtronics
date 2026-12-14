@@ -1,0 +1,7 @@
+# Fill in real GitHub handles or teams before enabling "Require review from Code Owners".
+# (Part 2 §25.2; the owner list is a client/Owner decision.)
+# *                      @<owner>
+# /backend/              @<backend-owner>
+# /apps/ /packages/      @<frontend-owner>
+# /infra/                @<infra-owner>
+# /docs/compliance/      @<compliance-owner>

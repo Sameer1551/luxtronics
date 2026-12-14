@@ -1,0 +1,1 @@
+{ "extends": "@lux/config/tsconfig/base.json", "include": ["playwright.config.ts", "fixtures", "storefront", "admin", "a11y"] }

@@ -1,0 +1,19 @@
+# LF line endings everywhere (Part 2 §25.2); Windows checkouts must not rewrite them.
+* text=auto eol=lf
+
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.zip binary
+*.jar binary
+*.pdf binary

@@ -1,0 +1,2 @@
+# Profile "api" overrides (Part 2 section 25.4). Intentionally empty at foundation stage.
+# Secrets come from the environment / AWS Secrets Manager, never from this file.

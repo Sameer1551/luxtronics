@@ -1,0 +1,14 @@
+{
+  "name": "@lux/api-client",
+  "version": "0.0.0",
+  "private": true,
+  "description": "OpenAPI snapshot plus generated TypeScript client (Part 2 §25.1 rule 2). src/schema.d.ts is generated: never edit it.",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "gen": "openapi-typescript openapi.json -o src/schema.d.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": { "openapi-fetch": "^0.17.0" },
+  "devDependencies": { "@lux/config": "workspace:*", "openapi-typescript": "^7.13.0", "typescript": "^5" }
+}

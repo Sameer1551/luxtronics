@@ -1,0 +1,55 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+.pnpm-store/
+
+# Next.js (storefront lives in apps/storefront; legacy frontend/ entries kept)
+frontend/.next/
+frontend/out/
+frontend/build/
+.next/
+out/
+
+# Build output and caches
+dist/
+build/
+coverage/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+
+# Java / Spring Boot / Maven
+backend/target/
+backend/**/target/
+backend/.gradle/
+backend/build/
+.mvn/wrapper/maven-wrapper.jar
+
+# Infrastructure as code (OpenTofu / Terraform): never commit state or variable files with secrets
+.terraform/
+*.tfstate
+*.tfstate.*
+*.auto.tfvars
+secrets.tfvars
+
+# Test output
+playwright-report/
+test-results/
+
+# Python (docs build scripts)
+__pycache__/
+*.pyc
+
+# Environment & Secrets (names only live in .env.example files, Part 2 §25.1 rule 6)
+.env
+.env.*
+!.env.example
+*.pem
+
+# IDE & OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

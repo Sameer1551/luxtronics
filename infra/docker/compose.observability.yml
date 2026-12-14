@@ -1,0 +1,2 @@
+# Optional local Grafana stack (Part 2 §25.5). Not needed at Launch: Sentry, logs and uptime checks are enough.
+services: {}

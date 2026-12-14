@@ -1,0 +1,22 @@
+{
+  "name": "luxtronics",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Luxtronics workspace root: pnpm + Turborepo for TypeScript. The Java backend is built separately with Maven (backend/).",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "turbo run dev --filter=storefront",
+    "dev:all": "node -e \"console.error('dev:all needs the backend skeleton (LUX-017) and Docker Compose services; not available yet. Use: pnpm dev'); process.exit(1)\"",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "gen:api": "pnpm --filter @lux/api-client gen"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.14"
+  }
+}

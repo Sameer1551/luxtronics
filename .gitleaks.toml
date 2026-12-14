@@ -1,0 +1,22 @@
+# gitleaks configuration (Part 2 §25.2, §20.4). Runs in pre-commit and CI (security.yml).
+# Any real Sunsky credential value blocks the commit. Variable NAMES alone do not.
+title = "Luxtronics gitleaks rules"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "luxtronics-sunsky-api-credential"
+description = "Sunsky API key or secret assigned a value"
+# Matches SUNSKY_API_KEY / SUNSKY_API_SECRET followed by = or : and a non-placeholder value.
+regex = '''(?i)SUNSKY_API_(KEY|SECRET)\s*[=:]\s*["']?[A-Za-z0-9]{8,}'''
+tags = ["sunsky", "secret"]
+
+[allowlist]
+description = "Documentation placeholders only"
+regexes = [
+  '''(?i)SUNSKY_API_(KEY|SECRET)\s*[=:]\s*["']?(changeme|change-me|your[-_]?[a-z]*|example|placeholder|xxxx+)''',
+]
+paths = [
+  '''(^|/)node_modules/''',
+]

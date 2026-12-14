@@ -1,0 +1,10 @@
+{
+  "name": "@lux/ui",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shared React components and design tokens (Part 2 §25.3). Placeholder; no components yet.",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc --noEmit" },
+  "devDependencies": { "@lux/config": "workspace:*", "typescript": "^5" }
+}

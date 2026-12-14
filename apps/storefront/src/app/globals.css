@@ -1,0 +1,83 @@
+@import "tailwindcss";
+@import "../styles/theme.css";
+
+@theme {
+  --color-default-background: #faf8f5;
+  --color-default-font: #171419;
+  --color-subtext-color: #6b6470;
+  --color-neutral-border: #e5dfd6;
+  --color-neutral-50: #f6f3ee;
+  --color-neutral-100: #efeae2;
+  --color-neutral-200: #e3dcd2;
+  --color-neutral-300: #cdc4b7;
+  --color-neutral-400: #9f96a6;
+  --color-neutral-500: #766e7c;
+  --color-neutral-600: #57505c;
+  --color-neutral-700: #3d3741;
+  --color-neutral-800: #26212a;
+  --color-neutral-900: #171419;
+
+  --color-brand-50: #f3f1ff;
+  --color-brand-100: #e6e2ff;
+  --color-brand-200: #cfc7ff;
+  --color-brand-300: #ad9eff;
+  --color-brand-400: #8771ff;
+  --color-brand-500: #6547ff;
+  --color-brand-600: #4f3df0;
+  --color-brand-700: #3f2cc9;
+  --color-brand-800: #3324a3;
+  --color-brand-900: #2a207d;
+
+  --color-lime: #d7f864;
+  --color-rose: #f7b2c4;
+  --color-ember: #e0533c;
+  --color-periwinkle: #c7d2fe;
+
+  --font-caption: "Inter", system-ui, sans-serif;
+  --font-caption-bold: "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-body-bold: "Inter", system-ui, sans-serif;
+  --font-heading-1: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-heading-2: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-heading-3: "Bricolage Grotesque", system-ui, sans-serif;
+
+  --text-caption: 0.75rem;
+  --text-caption-bold: 0.75rem;
+  --text-body: 0.875rem;
+  --text-body-bold: 0.875rem;
+  --text-heading-3: 1.125rem;
+  --text-heading-2: 1.5rem;
+  --text-heading-1: 2rem;
+}
+
+@layer utilities {
+  .text-caption-bold {
+    font-weight: 600;
+  }
+  .text-body-bold {
+    font-weight: 600;
+  }
+  .text-heading-1,
+  .text-heading-2,
+  .text-heading-3 {
+    font-weight: 700;
+  }
+}
+
+html,
+body {
+  min-height: 100%;
+  background-color: var(--color-default-background);
+  color: var(--color-default-font);
+  font-family: var(--font-body);
+}
+
+/* Icon wrapper (replaces Subframe's IconWrapper styles). Lives in the base layer so
+   any Tailwind utility (hidden, shrink-0, mobile:inline-flex, ...) still overrides it. */
+@layer base {
+  .icon-wrapper {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+  }
+}

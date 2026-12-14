@@ -1,0 +1,10 @@
+# PLACEHOLDER (Part 2 §22.5): 02:00 IST -> full Playwright, axe, Lighthouse CI, ZAP baseline, data-quality summary.
+# Manual trigger only until the ticket that builds it lands (LUX-022 activates the §22.5 workflows).
+name: nightly
+on:
+  workflow_dispatch:
+jobs:
+  placeholder:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "nightly is not implemented yet. See Part 2 §22.5."

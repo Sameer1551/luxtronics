@@ -1,0 +1,10 @@
+# PLACEHOLDER (Part 2 §22.5): Vercel preview ready -> Playwright smoke tests.
+# Manual trigger only until the ticket that builds it lands (LUX-022 activates the §22.5 workflows).
+name: e2e-pr
+on:
+  workflow_dispatch:
+jobs:
+  placeholder:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "e2e-pr is not implemented yet. See Part 2 §22.5."

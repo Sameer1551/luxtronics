@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Plain Java library: no Spring, reusable, easy to unit-test (Part 2 §25.4). Implemented under LUX-018. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>in.luxtronics</groupId>
+    <artifactId>luxtronics-backend</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+  </parent>
+
+  <artifactId>sunsky-client</artifactId>
+  <name>Sunsky client</name>
+  <description>Sunsky Open API transport, signing and response parsing. No Spring dependency.</description>
+</project>

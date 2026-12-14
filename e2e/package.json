@@ -1,0 +1,17 @@
+{
+  "name": "@lux/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Playwright end-to-end tests for the storefront and the (admin) route group (Part 2 §25.5). No specs yet.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@lux/config": "workspace:*",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^24",
+    "typescript": "^5"
+  }
+}

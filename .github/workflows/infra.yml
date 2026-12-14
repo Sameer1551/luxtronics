@@ -1,0 +1,10 @@
+# PLACEHOLDER (Part 2 §22.5): PR touching infra/** -> tofu fmt/validate/plan comment; apply on merge (staging).
+# Manual trigger only until the ticket that builds it lands (LUX-022 activates the §22.5 workflows).
+name: infra
+on:
+  workflow_dispatch:
+jobs:
+  placeholder:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "infra is not implemented yet. See Part 2 §22.5."

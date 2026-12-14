@@ -29,6 +29,16 @@
 12. Requirements traceability
 13. Implementation roadmap
 14. Final validation, open decisions and Owner approvals
+15. Deep-dive addendum: evidence closure, corrections, new conflicts X-29 to X-37
+16. Catalogue of existing storefront files
+17. Bootstrap sequence, route-to-file map, component hierarchy, services and state
+18. Security architecture addendum and CSP options analysis
+19. Performance, SEO and testing architecture addendum
+20. Frontend failure scenarios
+21. Technology decision register, classification, decision register
+22. Additional diagrams (dependency graph, communication graph, component hierarchy)
+23. Cross-Application Integration Architecture (shared with the backend blueprint)
+24. Quality review tied to files
 
 ---
 
@@ -1830,3 +1840,755 @@ Follows the Plan's phases and gates (§32.1). Scope: Launch phases 0–7; Phase 
 5. **No COD, no accounts, no password at Launch** (D-41).
 6. **`/help` page and "Bulk orders" menu item** handling (D.1 row 3, D.6 row 55).
 7. **Adding the five proposed REQ-FE rows** to Plan §24.6.
+
+---
+
+# 15. Deep-dive addendum: evidence closure, corrections and new conflicts
+
+> **Nature of sections 15 to 24.** These sections were appended by an architecture deep-dive. They **add** to sections 1 to 14 and change none of them. No identifier, decision, number, contract, route or business rule above was removed or altered, and the design-preservation contract (section 1) is untouched. Where an earlier statement is factually wrong, the correction is in 15.3 and the original text stays. Nothing here was built, installed or executed against the application. Checks that were actually run are in 15.2 and nowhere else.
+
+> Placeholders `T-NEW` and `LUX-NEW` mean "an id to be assigned when the row is added to Plan §24.7 or to the ticket list". They are not existing ids.
+
+## 15.1 Reading coverage after the deep-dive
+
+| Source | At first writing | After this deep-dive |
+|---|---|---|
+| Storefront source: all 37 TS/TSX files under `apps/storefront/src`, `next.config.ts`, `package.json`, `.env.example`, `globals.css`, `styles/theme.css`, `public/` listing | Read | Re-read; import graph computed by script (section 16) |
+| Bundled Next 16 docs `node_modules/next/dist/docs/01-app/02-guides/content-security-policy.md` (inside `apps/storefront/node_modules`) | Read for X-22/X-23 | Re-read for the CSP analysis (section 18) |
+| Plan §18, §22, §23; `docs/v5/01`, `04`; parts of `v5/03`, `v5/07`, `upgrade/11`; the Sunsky audit sections named in the backend blueprint | Not read | Read (see backend section 19.1 for the exact list) |
+| Plan §21, §28 to §31, §33 to §38; Handbook bodies; `docs/upgrade/05` and others | Not read | **Still not read.** Statements that depend on them are `[Open]` |
+
+## 15.2 Checks actually run during the deep-dive
+
+| Check | Result | Not proven |
+|---|---|---|
+| `npm view` for next 16.4.6, react 19.3.0, tailwindcss 4.3.3, framer-motion 14.14.0, lucide-react 1.83.0, eslint-config-next 16.4.6, openapi-fetch 0.17.0, openapi-typescript 7.13.0, @playwright/test 1.66.0, turbo 2.11.14, pnpm 12.29.0 | All exist on the registry. `typescript` latest is 7.0.2 while the repo uses `^5` | That they build or pass tests together |
+| Import-graph script over the 37 storefront files | Section 16 table; counts of importers (for example `icons.tsx` 21, `types/product.ts` 20, `Router.tsx` 18, `StoreContext.tsx` 16, `utils/format.ts` 12, `productRepository.ts` 6) | Runtime behaviour |
+| Read of the bundled CSP guide | Section 18 | That any option works with Next 16.4.6 + `cacheComponents` **in this app** (spike needed) |
+| Mermaid 12.4.1 parse of this file's diagrams | Recorded in section 24 after the run | Visual rendering |
+
+No `pnpm install`, `next build`, lint, typecheck, unit, e2e, Lighthouse or accessibility run was executed in the deep-dive. None is claimed.
+
+## 15.3 Corrections (original text stays)
+
+| # | Where | Earlier statement | Correction | Evidence |
+|---|---|---|---|---|
+| COR-F1 | A.2 "Current state", Data row | "`HttpProductRepository` stub calls `/api/products/...`" | Accurate, but the stub also calls `/api/products/batch`, `/{slug}/related|similar|bundle|compare`, `/api/categories`, `/api/brands`, `/api/deals`, `/api/hero-slides`, and its comment names Meilisearch. None of these is in Plan §26.2 (X-30) | `services/productRepository.ts` (READ) |
+| COR-F2 | Section 5 and B.x (dependencies) | Does not say which declared dependencies are unused | `framer-motion` and `lucide-react` are declared and **never imported**; `next/image` and `next/link` are never imported; raw `<img>` is used in 9 files (X-33) | Import graph (RAN) |
+| COR-F3 | Section 9 / CI | Describes the CI gates to come | Today only `ci-frontend.yml` runs, and it has **no test step**; no test runner is declared in `package.json` (X-34) | Workflow file (READ) |
+
+## 15.4 New conflicts (continuing the register in section 11; same IDs as the backend blueprint)
+
+| # | Topic | Resolution here | Status |
+|---|---|---|---|
+| X-29 | Valkey: Plan §23.3 item 4 says "Valkey holds hot read models"; D-06 and §22.2 say none before Scale | D-06 / §22.2. The storefront never talks to a cache server directly in any case: it uses Next's cache and Cloudflare | `[Decision]` |
+| X-30 | `HttpProductRepository` endpoint set is off-contract | Plan §26.2 and D-07; stub removed | `[Confirmed]` |
+| X-31 | `supplierPriceUsd`, `supplierProductId`, `mrpPrice`, `discountPercent` ship in the client bundle for all 14 mocks | Remove before any public deploy; the public DTO is an allow-list (CAI.4) | `[Confirmed]` finding |
+| X-32 | 8 Unsplash hot-links in mocks | Remove; `images.remotePatterns` lists only our hosts | `[Confirmed]` |
+| X-33 | Unused dependencies and unused Next primitives | Decide at LUX-038 | `[Open]` |
+| X-34 | No CI test step | Section 21.4 | `[Confirmed]` gap |
+| X-35 | Seeded demo cart and `Math.random` order ids | Removed; server generates numbers | `[Confirmed]` |
+| X-36 | Library coordinate corrections (backend) | Not a frontend item; listed for parity | `[Open]` |
+| X-37 | Handbook still unread | Treated as superseded (X-20) | `[Open]` |
+
+---
+
+# 16. Catalogue of existing storefront files
+
+> Every file in `apps/storefront/src` (37 TS/TSX) plus configuration, styles and static assets. **Imported by** and **Local imports** come from the import-graph script, not from memory. "framework entry" means Next loads the file by convention. Verdict vocabulary: RETAIN / REFACTOR / REPLACE / REMOVE / DEFER. Status of every file in 16.1 is **EXISTS — IMPLEMENTED as a demo** (it runs in the client only and talks to no backend). Production behaviour for each replaced file is described in sections B, C and D.
+
+## 16.1 Source files (generated from the import graph)
+
+| Path (under `apps/storefront/src/`) | Lines | Exports | Local imports | Imported by | External imports | Verdict | Scope | Note |
+|---|---|---|---|---|---|---|---|---|
+| `App.tsx` | 101 | App [default] | `components/layout/Layout.tsx`, `components/ui/EmptyState.tsx`, `views/AccountPages.tsx`, `views/AuthPages.tsx`, `views/CartPage.tsx`, `views/CatalogPage.tsx`, `views/CheckoutPage.tsx`, `views/HomePage.tsx`, `views/InfoPages.tsx`, `views/OrderConfirmedPage.tsx`, `views/ProductDetailPage.tsx`, `router/Router.tsx`, `state/StoreContext.tsx`, `types/product.ts` | `app/[[...slug]]/ClientApp.tsx` | — | **REMOVE** | L | Demo route table; last step of LUX-038..040 |
+| `app/layout.tsx` | 34 | metadata, RootLayout [default] | — | framework entry | `next` | **REFACTOR** | L | Move fonts to next/font; real metadata; consent banner; remove "UI Preview" title |
+| `app/[[...slug]]/ClientApp.tsx` | 11 | ClientApp | `App.tsx` | `app/[[...slug]]/page.tsx` | `next/dynamic` | **REMOVE** | L | Client-only island; removed after all routes are ported |
+| `app/[[...slug]]/page.tsx` | 5 | Page [default] | `app/[[...slug]]/ClientApp.tsx` | framework entry | — | **REMOVE** | L | Catch-all demo page |
+| `components/icons.tsx` | 348 | FeatherApple, FeatherArrowUpDown, FeatherBadgeCheck, FeatherBanknote, FeatherBattery, FeatherBatteryCharging …(+54) | — | `components/layout/Layout.tsx`, `components/layout/SiteFooter.tsx`, `components/layout/SiteHeader.tsx`, `components/product/ProductCard.tsx`, `components/product/ProductCarousel.tsx`, `components/product/ProductComparison.tsx`, `components/product/ProductDetail.tsx`, `components/product/ProductFilters.tsx`, `components/product/ProductGallery.tsx`, `components/product/ProductReviews.tsx`, `components/product/ProductSearch.tsx`, `components/ui/Breadcrumbs.tsx`, `components/ui/EmptyState.tsx`, `components/ui/ErrorState.tsx`, `views/AccountPages.tsx`, `views/AuthPages.tsx`, `views/CartPage.tsx`, `views/CatalogPage.tsx`, `views/CheckoutPage.tsx`, `views/HomePage.tsx`, `views/OrderConfirmedPage.tsx` | `react` | **RETAIN** | L | Feather-style icon set; 21 importers; becomes the icon source (lucide-react is unused, X-33) |
+| `components/layout/Layout.tsx` | 480 | Layout | `components/icons.tsx`, `router/Router.tsx`, `services/productRepository.ts`, `state/StoreContext.tsx`, `types/product.ts`, `utils/format.ts`, `components/layout/SiteFooter.tsx`, `components/layout/SiteHeader.tsx` | `App.tsx` | `react` | **REFACTOR** | L | Split into BagDrawer, PincodeModal, Toast; wishlist drawer removed |
+| `components/layout/SiteFooter.tsx` | 122 | SiteFooter | `components/icons.tsx`, `router/Router.tsx`, `state/StoreContext.tsx` | `components/layout/Layout.tsx` | — | **REFACTOR** | L | Remove preview text; real policy links |
+| `components/layout/SiteHeader.tsx` | 304 | SiteHeader | `components/icons.tsx`, `router/Router.tsx`, `state/StoreContext.tsx`, `components/product/ProductSearch.tsx` | `components/layout/Layout.tsx` | `react` | **REFACTOR** | L | Server shell + client islands; remove account/wishlist demo links |
+| `components/product/ProductCard.tsx` | 174 | ProductCard | `components/icons.tsx`, `router/Router.tsx`, `state/StoreContext.tsx`, `types/product.ts`, `utils/format.ts` | `components/product/ProductCarousel.tsx`, `components/product/ProductGrid.tsx` | `react` | **REFACTOR** | L | Server component; remove heart, fake discount, rating |
+| `components/product/ProductCarousel.tsx` | 108 | ProductCarousel | `components/icons.tsx`, `router/Router.tsx`, `types/product.ts`, `components/product/ProductCard.tsx` | `components/product/ProductDetail.tsx`, `views/HomePage.tsx` | `react` | **REFACTOR** | L | Client island; keyboard and reduced-motion |
+| `components/product/ProductComparison.tsx` | 217 | ProductComparison | `components/icons.tsx`, `router/Router.tsx`, `state/StoreContext.tsx`, `types/product.ts`, `utils/format.ts` | `components/product/ProductDetail.tsx` | — | **DEFER** | G | Not Launch scope; keep off every route until a REQ row exists (AGENTS rule 15) |
+| `components/product/ProductDetail.tsx` | 632 | ProductDetail | `components/icons.tsx`, `router/Router.tsx`, `state/StoreContext.tsx`, `types/product.ts`, `utils/format.ts`, `components/ui/Breadcrumbs.tsx`, `components/product/ProductCarousel.tsx`, `components/product/ProductComparison.tsx`, `components/product/ProductGallery.tsx`, `components/product/ProductReviews.tsx` | `views/ProductDetailPage.tsx` | `react` | **REFACTOR** | L | Decompose per B.5; keep three-column layout |
+| `components/product/ProductFilters.tsx` | 263 | FilterState, ProductFilters | `components/icons.tsx`, `types/product.ts`, `utils/format.ts` | `views/CatalogPage.tsx` | — | **REFACTOR** | L | Facets from API config; state in URL |
+| `components/product/ProductGallery.tsx` | 127 | ProductGallery | `components/icons.tsx`, `types/product.ts`, `utils/format.ts` | `components/product/ProductDetail.tsx` | `react` | **REFACTOR** | L | Remote signed images; alt text; lazy lightbox |
+| `components/product/ProductGrid.tsx` | 26 | ProductGrid | `types/product.ts`, `components/product/ProductCard.tsx` | `views/AccountPages.tsx`, `views/CatalogPage.tsx` | — | **RETAIN** | L | 27-line grid wrapper |
+| `components/product/ProductReviews.tsx` | 295 | ProductReviews | `components/icons.tsx`, `state/StoreContext.tsx`, `types/product.ts` | `components/product/ProductDetail.tsx` | `react` | **REMOVE** | G | Reviews are Growth (LUX-068); local-preview submission |
+| `components/product/ProductSearch.tsx` | 238 | ProductSearch | `components/icons.tsx`, `router/Router.tsx`, `services/productRepository.ts`, `types/product.ts`, `utils/format.ts` | `components/layout/SiteHeader.tsx` | `react` | **REFACTOR** | L | Call SF-06; combobox ARIA; abortable fetch |
+| `components/ui/Breadcrumbs.tsx` | 47 | BreadcrumbItem, Breadcrumbs | `components/icons.tsx`, `router/Router.tsx` | `components/product/ProductDetail.tsx`, `views/AccountPages.tsx`, `views/CartPage.tsx`, `views/CheckoutPage.tsx`, `views/InfoPages.tsx` | `react` | **REFACTOR** | L | Emit BreadcrumbList JSON-LD |
+| `components/ui/EmptyState.tsx` | 53 | EmptyState | `components/icons.tsx`, `router/Router.tsx` | `App.tsx`, `views/AccountPages.tsx`, `views/CartPage.tsx`, `views/CatalogPage.tsx`, `views/CheckoutPage.tsx`, `views/OrderConfirmedPage.tsx`, `views/ProductDetailPage.tsx` | `react` | **RETAIN** | L | 7 importers |
+| `components/ui/ErrorState.tsx` | 40 | ErrorState | `components/icons.tsx` | `views/CatalogPage.tsx`, `views/HomePage.tsx`, `views/ProductDetailPage.tsx` | — | **RETAIN** | L | Map problem codes to copy |
+| `components/ui/Skeleton.tsx` | 44 | ProductCardSkeleton, ProductGridSkeleton, ProductDetailSkeleton | — | `views/AccountPages.tsx`, `views/CatalogPage.tsx`, `views/HomePage.tsx`, `views/ProductDetailPage.tsx` | — | **RETAIN** | L | Loading states |
+| `mocks/products.ts` | 882 | MOCK_CATEGORIES, MOCK_BRANDS, MOCK_HERO_SLIDES, MOCK_DEALS, MOCK_PRODUCTS | `types/product.ts` | `services/productRepository.ts`, `state/StoreContext.tsx` | — | **REMOVE** | — | Demo catalogue incl. supplierPriceUsd (X-31) and Unsplash links (X-32) |
+| `router/Router.tsx` | 189 | RouterProvider, useLocation, useNavigate, useSearchParams, matchRoute, Link | — | `App.tsx`, `components/layout/Layout.tsx`, `components/layout/SiteFooter.tsx`, `components/layout/SiteHeader.tsx`, `components/product/ProductCard.tsx`, `components/product/ProductCarousel.tsx`, `components/product/ProductComparison.tsx`, `components/product/ProductDetail.tsx`, `components/product/ProductSearch.tsx`, `components/ui/Breadcrumbs.tsx`, `components/ui/EmptyState.tsx`, `views/AccountPages.tsx`, `views/AuthPages.tsx`, `views/CartPage.tsx`, `views/CatalogPage.tsx`, `views/CheckoutPage.tsx`, `views/HomePage.tsx`, `views/OrderConfirmedPage.tsx` | `react` | **REMOVE** | — | Replaced by the Next App Router |
+| `services/productRepository.ts` | 348 | ProductRepository, HttpProductRepository, productRepository | `mocks/products.ts`, `types/product.ts` | `components/layout/Layout.tsx`, `components/product/ProductSearch.tsx`, `views/AccountPages.tsx`, `views/CatalogPage.tsx`, `views/HomePage.tsx`, `views/ProductDetailPage.tsx` | — | **REPLACE** | L | Replaced by typed client from @lux/api-client (HttpProductRepository is unused and off-contract, X-30) |
+| `state/StoreContext.tsx` | 441 | StoreProvider, useStore | `mocks/products.ts`, `types/commerce.ts`, `types/product.ts` | `App.tsx`, `components/layout/Layout.tsx`, `components/layout/SiteFooter.tsx`, `components/layout/SiteHeader.tsx`, `components/product/ProductCard.tsx`, `components/product/ProductComparison.tsx`, `components/product/ProductDetail.tsx`, `components/product/ProductReviews.tsx`, `views/AccountPages.tsx`, `views/AuthPages.tsx`, `views/CartPage.tsx`, `views/CheckoutPage.tsx`, `views/HomePage.tsx`, `views/InfoPages.tsx`, `views/OrderConfirmedPage.tsx`, `views/ProductDetailPage.tsx` | `react` | **REMOVE** | — | Replaced by server cart and small UI context (A.8); seeded cart and fake order ids (X-35) |
+| `types/commerce.ts` | 63 | CartItem, ShippingAddress, PaymentMethodType, OrderItem, OrderStatus, Order …(+1) | `types/product.ts` | `state/StoreContext.tsx`, `views/CheckoutPage.tsx` | — | **REMOVE** | — | Types come from @lux/api-client |
+| `types/product.ts` | 183 | StockStatus, CategorySlug, ProductImage, ProductVariant, ProductSpecification, ProductQnA …(+12) | — | `App.tsx`, `components/layout/Layout.tsx`, `components/product/ProductCard.tsx`, `components/product/ProductCarousel.tsx`, `components/product/ProductComparison.tsx`, `components/product/ProductDetail.tsx`, `components/product/ProductFilters.tsx`, `components/product/ProductGallery.tsx`, `components/product/ProductGrid.tsx`, `components/product/ProductReviews.tsx`, `components/product/ProductSearch.tsx`, `mocks/products.ts`, `services/productRepository.ts`, `state/StoreContext.tsx`, `types/commerce.ts`, `utils/format.ts`, `views/AccountPages.tsx`, `views/CatalogPage.tsx`, `views/HomePage.tsx`, `views/ProductDetailPage.tsx` | — | **REMOVE** | — | Types come from @lux/api-client; has supplier fields (X-31) |
+| `utils/format.ts` | 43 | formatINR, computeDiscountPercent, formatStockLabel, FALLBACK_PRODUCT_IMAGE | `types/product.ts` | `components/layout/Layout.tsx`, `components/product/ProductCard.tsx`, `components/product/ProductComparison.tsx`, `components/product/ProductDetail.tsx`, `components/product/ProductFilters.tsx`, `components/product/ProductGallery.tsx`, `components/product/ProductSearch.tsx`, `views/AccountPages.tsx`, `views/CartPage.tsx`, `views/CheckoutPage.tsx`, `views/HomePage.tsx`, `views/OrderConfirmedPage.tsx` | — | **REMOVE** | — | Money is API display; stock labels removed |
+| `views/AccountPages.tsx` | 328 | AccountPage, WishlistPage, OrdersPage, OrderDetailPage | `components/icons.tsx`, `components/product/ProductGrid.tsx`, `components/ui/Breadcrumbs.tsx`, `components/ui/EmptyState.tsx`, `components/ui/Skeleton.tsx`, `router/Router.tsx`, `services/productRepository.ts`, `state/StoreContext.tsx`, `types/product.ts`, `utils/format.ts` | `App.tsx` | `react` | **REMOVE** | G | Accounts/wishlist/orders are Growth (LUX-086) |
+| `views/AuthPages.tsx` | 135 | LoginPage, RegisterPage | `components/icons.tsx`, `router/Router.tsx`, `state/StoreContext.tsx` | `App.tsx` | `react` | **REMOVE** | G | No passwords or accounts at Launch (D-41) |
+| `views/CartPage.tsx` | 224 | CartPage | `components/icons.tsx`, `components/ui/Breadcrumbs.tsx`, `components/ui/EmptyState.tsx`, `router/Router.tsx`, `state/StoreContext.tsx`, `utils/format.ts` | `App.tsx` | — | **REFACTOR** | L | Becomes app/(checkout)/cart with server cart |
+| `views/CatalogPage.tsx` | 293 | CatalogPage | `components/icons.tsx`, `components/product/ProductFilters.tsx`, `components/product/ProductGrid.tsx`, `components/ui/EmptyState.tsx`, `components/ui/ErrorState.tsx`, `components/ui/Skeleton.tsx`, `router/Router.tsx`, `services/productRepository.ts`, `types/product.ts` | `App.tsx` | `react` | **REFACTOR** | L | Becomes /c/[...path] and /search |
+| `views/CheckoutPage.tsx` | 354 | CheckoutPage | `components/icons.tsx`, `components/ui/Breadcrumbs.tsx`, `components/ui/EmptyState.tsx`, `router/Router.tsx`, `state/StoreContext.tsx`, `types/commerce.ts`, `utils/format.ts` | `App.tsx` | `react` | **REFACTOR** | L | Real checkout; remove Preview banner and placeSimulatedOrder |
+| `views/HomePage.tsx` | 546 | HomePage | `components/icons.tsx`, `components/product/ProductCarousel.tsx`, `components/ui/ErrorState.tsx`, `components/ui/Skeleton.tsx`, `router/Router.tsx`, `services/productRepository.ts`, `state/StoreContext.tsx`, `types/product.ts`, `utils/format.ts` | `App.tsx` | `react` | **REFACTOR** | L | Becomes (shop)/page.tsx + content blocks; deals/hero from CMS only |
+| `views/InfoPages.tsx` | 194 | AboutPage, ContactPage, HelpPage, PrivacyPage, TermsPage | `components/ui/Breadcrumbs.tsx`, `state/StoreContext.tsx` | `App.tsx` | `react` | **REFACTOR** | L | CMS-driven (info)/[page] |
+| `views/OrderConfirmedPage.tsx` | 100 | OrderConfirmedPage | `components/icons.tsx`, `components/ui/EmptyState.tsx`, `router/Router.tsx`, `state/StoreContext.tsx`, `utils/format.ts` | `App.tsx` | — | **REFACTOR** | L | Becomes checkout/success/[orderNo] |
+| `views/ProductDetailPage.tsx` | 106 | ProductDetailPage | `components/product/ProductDetail.tsx`, `components/ui/EmptyState.tsx`, `components/ui/ErrorState.tsx`, `components/ui/Skeleton.tsx`, `services/productRepository.ts`, `state/StoreContext.tsx`, `types/product.ts` | `App.tsx` | `react` | **REFACTOR** | L | Becomes (shop)/p/[slug] |
+
+Totals: 37 files, 8,098 lines (`wc -l`). Highest fan-in: `components/icons.tsx` (21), `types/product.ts` (20), `router/Router.tsx` (18), `state/StoreContext.tsx` (16), `utils/format.ts` (12). Only `services/productRepository.ts` contains `fetch` (inside the unused `HttpProductRepository`), so **no file in the application calls any backend today**. `localStorage` is used only in `StoreContext.tsx`.
+
+APIs and tables per file: none. No file reads an environment variable other than through Next conventions. Tests per file: none exist (no test runner in `package.json`). The L/G/S column states the scope of the *replacement*; `—` means the file does not survive.
+
+## 16.2 Configuration, styles, assets
+
+| Path | Status | Content | Verdict |
+|---|---|---|---|
+| `apps/storefront/package.json` | EXISTS | deps: `framer-motion ^14.14.0`, `lucide-react ^1.83.0`, `next 16.4.6`, `react`/`react-dom 19.3.0`; scripts use `next dev --webpack` and `next build --webpack`; `typecheck` = `next typegen && tsc --noEmit` | REFACTOR: remove or adopt unused deps (X-33); the **webpack flag is explicit**, so bundler choice (Turbopack default in Next 16 per the bundled docs `[ASSUMPTION: not re-verified]`) is a decision, not an accident (OD-F1) |
+| `apps/storefront/next.config.ts` | EXISTS | `cacheComponents: true`, `partialPrefetching: true`, hard-coded `allowedDevOrigins` (X-17), `images.dangerouslyAllowSVG: true` (X-18), `contentDispositionType: "attachment"`, a restrictive image CSP | REFACTOR: env-driven dev origins, remove SVG allowance, add headers and `remotePatterns` |
+| `apps/storefront/.env.example` | EXISTS | `REVALIDATE_HMAC_SECRET`; commented `LUX_API_BASE_URL` proposal | REFACTOR (X-21: Plan Appendix C names `API_BASE_URL`, `NEXT_PUBLIC_API_BASE_URL`) |
+| `apps/storefront/src/app/globals.css`, `src/styles/theme.css` | EXISTS | Tailwind 4 `@theme` tokens: violet/cream palette, `mobile` custom variant, Bricolage Grotesque / Instrument Serif / Inter | RETAIN (design source of truth; section 1) |
+| `app/layout.tsx` fonts | EXISTS | Fonts are loaded **at runtime from Google Fonts via `<link>`**, title "Luxtronics — UI Preview" | REFACTOR to `next/font` (self-hosted: privacy, CSP, performance) |
+| `apps/storefront/public/images/products/*`, `public/images/brand/luxtronics-circuit-emblem.png`, nine random-named JPGs in `public/images/` (untracked) | EXISTS | Demo photos and one brand emblem | Remove product/demo photos with the mocks (X-32); keep the emblem only if it is the approved brand asset `[OPEN]` |
+| `apps/storefront/package-lock.json`, root `package-lock.json` | EXISTS | npm lockfiles in a pnpm workspace | REMOVE (X-14) |
+| `apps/storefront/AGENTS.md` | EXISTS | Next 16 agent block (read `node_modules/next/dist/docs/` first, project rule 6) | RETAIN |
+| `apps/storefront/tsconfig.tsbuildinfo`, `next-env.d.ts` | EXISTS (generated) | Build/type artefacts | Ignore, do not commit |
+
+---
+
+# 17. Bootstrap sequence, route-to-file map, component hierarchy, services and state
+
+## 17.1 Bootstrap today (demo) — read from the files
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Br as Browser
+    participant Nx as Next server
+    participant Root as app/layout.tsx
+    participant Pg as app/[[...slug]]/page.tsx
+    participant CA as ClientApp.tsx
+    participant App as App.tsx
+    participant Rt as RouterProvider
+    participant St as StoreProvider
+    participant Ly as Layout
+    Br->>Nx: GET any path
+    Nx->>Root: render shell (fonts via Google Fonts link, suppressHydrationWarning)
+    Root->>Pg: catch-all page
+    Pg->>CA: render client wrapper
+    CA-->>Br: HTML shell with no content
+    Br->>CA: hydrate, dynamic(() => import("@/App"), {ssr:false})
+    CA->>App: load chunk
+    App->>Rt: RouterProvider (history API)
+    Rt->>St: StoreProvider (reads localStorage luxtronics_store_v2)
+    St->>Ly: Layout (drawers, modals, toast)
+    Ly->>App: AppRoutes: pathname switch + matchRoute
+```
+
+Consequence `[Confirmed]`: crawlers and users without JavaScript receive an empty shell for every URL. That is the reason the whole route tree is replaced (section D, row 60).
+
+## 17.2 Bootstrap target `[Proposal]`
+
+1. Cloudflare → Next server. `proxy.ts` (**NEW**) runs first: host rules (404 for `/admin` on public hosts and the reverse), `X-Request-Id`, CSP header for dynamic families.
+2. Root layout (server): `next/font`, tokens, skip link, consent banner shell. No data fetch.
+3. Route-group layout (`(shop)` or `(checkout)`) fetches shared data with cached server calls (menu: tag `menu`).
+4. Page (server component) fetches its data through the typed client; cached families use `"use cache"` with `cacheLife` and `cacheTag`; private families read cookies and are per request.
+5. Client islands hydrate: price/ETA, pincode, add-to-bag, search box, drawers. Each island receives plain props from the server and calls `NEXT_PUBLIC_API_BASE_URL` only for the public SF endpoints it needs.
+6. Error boundaries: `error.tsx`, `global-error.tsx`, `not-found.tsx` (NEW) with `requestId` display.
+
+## 17.3 Route-to-file map (current demo → target)
+
+| Demo route (in `App.tsx`) | Demo file | Target route (canon) | Target file | Scope |
+|---|---|---|---|---|
+| `/` | `views/HomePage.tsx` | `/` | `app/(shop)/page.tsx` | L |
+| `/category/:slug` | `views/CatalogPage.tsx` | `/c/{l1}/...` | `app/(shop)/c/[...path]/page.tsx` | L |
+| `/search` | `views/CatalogPage.tsx` | `/search` | `app/(shop)/search/page.tsx` | L |
+| `/products/:slug` | `views/ProductDetailPage.tsx` | `/p/{slug}-{id}` | `app/(shop)/p/[slug]/page.tsx` | L |
+| `/cart` | `views/CartPage.tsx` | `/cart` | `app/(checkout)/cart/page.tsx` | L |
+| `/checkout` | `views/CheckoutPage.tsx` | `/checkout` | `app/(checkout)/checkout/page.tsx` | L |
+| `/order-confirmed/:id` | `views/OrderConfirmedPage.tsx` | `/checkout/success/{orderNo}` | `app/(checkout)/checkout/success/[orderNo]/page.tsx` | L |
+| `/account`, `/orders`, `/orders/:id`, `/wishlist` | `views/AccountPages.tsx` | `/track` (guest lookup only); accounts are Growth | `app/track/page.tsx` | L / G |
+| `/login`, `/register` | `views/AuthPages.tsx` | none at Launch (D-41) | — | G |
+| `/contact`, `/about`, `/help`, `/privacy`, `/terms` | `views/InfoPages.tsx` | `/contact`, `/about`, `/privacy`, `/terms`, plus `/shipping`, `/returns`, `/grievance` | `app/(info)/[page]/page.tsx` | L (`/help` per D.1 row 3) |
+| any other | `EmptyState` "Page not found" | not-found | `app/not-found.tsx` | L |
+| — (none) | — | `/request`, `/request/{requestNo}` | `app/(checkout)/request/...` | L |
+| — | — | `/privacy-request`, `/guides/{slug}`, `/d/...`, `/marketplaces/{channel}`, sitemaps, `robots.ts`, `/api/revalidate`, `/api/health`, `/admin/**` | see B.3 | L |
+
+## 17.4 Component hierarchy today
+
+```mermaid
+flowchart TD
+    App[App.tsx] --> RP[RouterProvider]
+    RP --> SP[StoreProvider]
+    SP --> LY[Layout]
+    LY --> SH[SiteHeader]
+    LY --> SF[SiteFooter]
+    LY --> DR[Bag drawer / wishlist drawer / pincode modal / bulk-quote modal / toast]
+    LY --> AR[AppRoutes]
+    AR --> HP[HomePage]
+    AR --> CP[CatalogPage]
+    AR --> PDP[ProductDetailPage]
+    AR --> CRT[CartPage]
+    AR --> CO[CheckoutPage]
+    AR --> OC[OrderConfirmedPage]
+    AR --> ACC[AccountPages]
+    AR --> AUTH[AuthPages]
+    AR --> INFO[InfoPages]
+    SH --> PS[ProductSearch]
+    HP --> PCar[ProductCarousel] --> PC[ProductCard]
+    CP --> PF[ProductFilters]
+    CP --> PG[ProductGrid] --> PC
+    PDP --> PD[ProductDetail]
+    PD --> GAL[ProductGallery]
+    PD --> REV[ProductReviews]
+    PD --> CMP[ProductComparison]
+    PD --> PCar
+```
+
+## 17.5 Services and state ownership
+
+| Concern | Today | Owner today | Target owner |
+|---|---|---|---|
+| Catalogue data | `MockProductRepository` (14 products) | `services/productRepository.ts` | Backend via `@lux/api-client`; server components fetch |
+| Cart | `localStorage` (`luxtronics_store_v2`), full `Product` objects inside cart lines; seeded | `StoreContext` | Backend `commerce.cart`; browser holds only `cart_id` cookie |
+| Wishlist, user, orders, reviews | `localStorage` demo | `StoreContext` | Removed at Launch (Growth LUX-086, LUX-068) |
+| Pincode | `localStorage` | `StoreContext` | Cookie `lux_pin` + SF-09 |
+| UI state (drawers, modals, toast) | React state | `StoreContext` | Small client context |
+| Route and query state | History API | `Router.tsx` | URL (Next router, `searchParams`) |
+| Money | Computed client-side (`shippingFee = 0 if subtotal ≥ 999 else 79`, totals) | `StoreContext`, `CartPage` | Backend only |
+
+---
+
+# 18. Security architecture addendum and CSP analysis
+
+> Complements section 8 (Part F). It does not change F.2; it adds the options analysis the Owner needs for the open decision X-23 and states what is **not** acceptable.
+
+## 18.1 What the current code does, and what is wrong with it
+
+| # | Observation | Evidence | Risk | Fix |
+|---|---|---|---|---|
+| 1 | No `Content-Security-Policy` or security headers are set | `next.config.ts` (READ) has image CSP only | XSS impact unbounded | Section 18.3 |
+| 2 | `images.dangerouslyAllowSVG: true` | `next.config.ts` (X-18) | SVG can carry script; mitigated only by the image CSP and `attachment` disposition | Remove; raster only |
+| 3 | Fonts loaded from Google at runtime | `app/layout.tsx` | Third-party request, IP disclosure, CSP surface | `next/font` (self-hosted) |
+| 4 | Supplier cost fields in the client bundle | `types/product.ts`, `mocks/products.ts` (X-31) | Margin leak | Allow-list DTO (CAI.4) |
+| 5 | `localStorage` holds cart, orders and a fake user | `StoreContext.tsx` | Anything in it is readable by any script on the origin | Server cart; nothing sensitive client-side |
+| 6 | Hot-linked third-party images | mocks (X-32) | Privacy, availability | Own origin via imgproxy |
+| 7 | `allowedDevOrigins` hard-coded | `next.config.ts` (X-17) | Dev-only leak of an internal address | Env-driven |
+| 8 | No input validation library, no Turnstile, no CSRF stance | `package.json` (no zod, no turnstile) | Forms will ship unvalidated | Zod (`packages/utils`) + Turnstile |
+
+## 18.2 What the bundled Next docs say (READ in this deep-dive)
+
+From `content-security-policy.md` in the bundled docs:
+- Nonce-based CSP requires **dynamic rendering of every page**; static optimisation and ISR are disabled; CDN caching is lost; **PPR is incompatible** (lines 385 to 405).
+- "Without Nonces" example uses `script-src 'self' 'unsafe-inline'` and `style-src 'self' 'unsafe-inline'` (lines 417 to 450).
+- An **experimental** Subresource-Integrity option (`experimental.sri`) adds integrity hashes at build time and the guide's sample CSP then uses `script-src 'self'` and `style-src 'self'` **without** `unsafe-inline`; it is App-Router only, build-time only ("cannot handle dynamically generated scripts") and may change or be removed (lines 456 to 540).
+
+## 18.3 Options (none is accepted here because it is convenient)
+
+| Option | CSP shape | Keeps `cacheComponents` / CDN caching? | Weakness | Verdict |
+|---|---|---|---|---|
+| **A. Nonce everywhere** (Plan §20.3, §25.3 as written) | `script-src 'self' 'nonce-…' 'strict-dynamic'`, nonce `style-src` | **No.** Every page dynamic; PPR incompatible; contradicts Plan §27.1 and the current `cacheComponents: true` / `partialPrefetching: true` | Cost and latency; REQ for cached home/category/product pages fails | Rejected for public pages; correct for dynamic families |
+| **B. Header-only CSP with `'unsafe-inline'`** (the "Without Nonces" example; also the fallback in X-23) | `script-src 'self' 'unsafe-inline'` | Yes | `'unsafe-inline'` nullifies most of CSP's XSS protection: any injected inline script runs. **Not accepted as the Launch posture for convenience** | **Not accepted** as a permanent answer; allowed only as a documented, time-boxed fallback if C fails, with the compensating controls below |
+| **C. Experimental SRI + strict header CSP** (`script-src 'self'`, no inline) on cached families; nonce CSP on dynamic families | strict | Yes, per the bundled docs | Experimental; may change; not verified with this app's Next 16.4.6 + Cache Components + `partialPrefetching`; inline bootstrap or style attributes may break and must be found by a spike | **Preferred direction, `[OPEN]`**: needs a time-boxed spike (T-NEW, LUX-059) with a pass/fail definition: all public pages load and hydrate with zero CSP violations in the browser console, no `unsafe-inline`/`unsafe-eval` in production |
+| **D. Make cached families truly static + hash-allow-list** | `script-src 'self' 'sha256-…'` per inline script | Yes | Hashes change every build; needs build tooling and Next support for emitting hashes | `[OPEN]`; evaluate only if C fails |
+| **E. Edge-injected nonces (Cloudflare Worker rewriting cached HTML)** | nonce per response | Yes (cache stores HTML without nonce) | Adds a moving part and a Worker; HTML rewriting risk; cost | `[OPEN]`; not recommended before C/D are tried |
+
+**Required position `[Proposal]`:** production CSP must not contain `'unsafe-eval'`; `'unsafe-inline'` for scripts only as a recorded, time-boxed exception; `object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'none'`, `form-action 'self'` (plus the Razorpay and Turnstile hosts when they are added), `connect-src` listing only the API origin, and `report-uri`/`report-to` so violations are observed. `style-src` is a separate question: Tailwind output is a file (allowed by `'self'`); inline `style=""` attributes (React `style` props) need `style-src-attr`, and the code must be audited for them (`[OPEN]`: not audited here).
+
+**Compensating controls if option B is ever used:** strict output encoding (React default), no `dangerouslySetInnerHTML` except through one audited `SafeHtml` component fed by backend-sanitised HTML; no third-party scripts except Razorpay Checkout and Turnstile, loaded from their documented origins; a CI check that no `dangerouslySetInnerHTML` exists outside `SafeHtml`.
+
+## 18.4 Other frontend controls (unchanged from F.1, restated with the code evidence)
+
+Admin only on `admin.luxtronics.in` (D-10, project rule 14; `proxy.ts` NEW). Secrets: only `NEXT_PUBLIC_*` reach the browser; today `.env.example` has just `REVALIDATE_HMAC_SECRET` (server-only). Cookies: `cart_id` HttpOnly; no token in storage. Forms: Zod + Turnstile for SF-15, SF-22, SF-28, SF-29.
+
+---
+
+# 19. Performance, SEO and testing architecture addendum
+
+## 19.1 Performance (design; nothing measured)
+
+| Topic | Today (code) | Target `[Proposal]` | Budget `[ASSUMPTION]` |
+|---|---|---|---|
+| Rendering | Entire app client-only (`ssr:false`) | Server components, cached families, islands | LCP ≤ 2.5 s on mobile 4G for PDP (Plan §23 target values must be read there) |
+| JS shipped | Whole demo in one client chunk | Islands only; remove unused libs (X-33) | Set after first measurement (Lighthouse CI, not installed) |
+| Images | Raw `<img>` in 9 files; local JPGs and hot-links | `next/image` + imgproxy; width/height set; LCP image `priority` | CLS ≤ 0.1 |
+| Fonts | Runtime Google link | `next/font` self-host, `display: swap`, subset | no layout shift from fonts |
+| Prefetch | `partialPrefetching: true` configured | Keep; verify with Next 16.4.6 docs before relying on it | — |
+| Caching | none | Tags per canon; `{expire:0}` for price/availability (X-22) | REQ-12 |
+
+## 19.2 SEO
+
+The demo emits no per-page metadata and empty HTML for every URL. Target: `generateMetadata` per route, canonical URLs, `robots` rules per canon (single-facet `noindex,follow`; `/search`, `/cart`, `/checkout`, `/track`, `/admin` noindex), JSON-LD (`Product`, `BreadcrumbList`, `Organization`) built only from API fields, sitemaps from the backend (P-SEO-1), redirects from the backend (P-SEO-1). **No ratings, review counts or stock claims in structured data** (AGENTS rule 9 and conduct: no invented ratings).
+
+## 19.3 Testing (current vs target)
+
+| Layer | Today | Target tool `[OPEN]` | Notes |
+|---|---|---|---|
+| Static | ESLint + `tsc` via `ci-frontend.yml` (**runs**) | keep | — |
+| Unit/component | **None**; no runner in `package.json` | Vitest + Testing Library | Not installed (deep-dive does not install) |
+| Contract | None; `openapi.json` is empty | Generated types + a diff check | CAI.3 |
+| Accessibility | None | axe in component and Playwright tests | WCAG target per section 1 |
+| E2E | `e2e/` config only | Playwright against staging + WireMock | Specs empty |
+| Visual | None | Playwright screenshots of the design-lock baselines | Section 1 |
+| Performance | None | Lighthouse CI + k6 (`infra/k6` placeholders) | — |
+
+---
+
+# 20. Frontend failure scenarios
+
+| # | Failure | Detection | Behaviour | Recovery | Consistency | Files (PROPOSED) | Tests |
+|---|---|---|---|---|---|---|---|
+| 1 | Backend `/api/v1` down or slow | Fetch timeout / 5xx | Cached families serve last cached render; private families show `ErrorState` with `requestId`; checkout disabled with explanation | Retry button; no auto-retry on writes | No local writes to reconcile | `error.tsx`, `ErrorState` | Mock 503 e2e |
+| 2 | Price changed since page render | Backend problem `price.changed` on add/checkout | Show new price from the response; require confirmation | User confirms | Backend is truth | `PdpPrice` island | Contract test |
+| 3 | Revalidation lost | Stale page until TTL | Bounded staleness | Next TTL / outbox retry | Eventual | `app/api/revalidate/route.ts` | Test |
+| 4 | Quote expired | `quote.expired` problem | Show "ask for a new quote" with one button | New request | No payment link created | `QuoteCard` | e2e |
+| 5 | Payment popup closed / network drop after pay | Browser has no verify result | Page polls order status (SF-24) for a bounded time; never marks paid itself | Webhook completes | Backend truth | `PayQuoteButton`, `checkout/success` | e2e |
+| 6 | Double submit | Same `Idempotency-Key` | Backend returns same result | none | Idempotent | forms | Test |
+| 7 | OTP rate-limited | 429 + `Retry-After` | Message with the wait; no hint about existence | Wait | — | `OtpForm` | Test |
+| 8 | JS disabled / island fails | — | Cached pages still readable; add-to-bag needs JS `[Proposal: progressive enhancement via form actions, `OPEN`]` | — | — | — | No-JS crawl test |
+| 9 | CSP violation in production | `report-to` collector | Alert; fix | Roll back header | — | `proxy.ts`, `next.config.ts` | CSP console test |
+| 10 | Cookie blocked | No `cart_id` set | Show "enable cookies" state | User | — | cart island | Test |
+| 11 | Third-party script (Razorpay/Turnstile) fails to load | Load error | Disable the dependent action with a clear message; do not fall back to an unverified path | Retry | No bypass | `PaymentStep`, forms | Fault test |
+
+---
+
+# 21. Technology decision register, classification and decision register (frontend)
+
+## 21.1 Technology decisions
+
+| ID | Decision | Recommendation | Alternatives | Trade-off | Cost | Scope | Verified |
+|---|---|---|---|---|---|---|---|
+| TF-1 | Framework | Next.js 16.4.6 (`[EXISTING]`), App Router, Cache Components | Remix, Astro | Fits the Plan and the existing design work | none | L | Version exists on npm; not built here |
+| TF-2 | Bundler | Decide Turbopack vs webpack: scripts force `--webpack` (OD-F1) | Default | Compatibility vs speed | none | L | `[OPEN]` |
+| TF-3 | Styling | Tailwind 4.3.3 tokens (`[EXISTING]`) | CSS-in-JS | Matches design lock | none | L | Version exists |
+| TF-4 | Data layer | `openapi-fetch` + `openapi-typescript` (`[EXISTING]` deps in `packages/api-client`) | tRPC, hand-written fetch | Types from one source | none | L | Versions exist |
+| TF-5 | Forms/validation | Zod `[PROPOSAL]` | Valibot | Ecosystem | none | L | Not installed |
+| TF-6 | Server state in islands | Small fetch helpers / SWR-like only if needed; **no global store** | TanStack Query, Redux, Zustand | Less client JS | none | L | `[PROPOSAL]` |
+| TF-7 | Admin tables | TanStack Table/Query + shadcn/ui `[PROPOSAL]` (admin only; loaded only in `(admin)`) | AG Grid | Bundle isolation | none | L | Not installed |
+| TF-8 | Animation | `framer-motion` declared, **unused** (X-33) | CSS only | Bundle size | none | — | Decide at LUX-038 |
+| TF-9 | Icons | Own `components/icons.tsx` (`[EXISTING]`, 21 importers); `lucide-react` unused | lucide | Bundle size | none | L | Import graph |
+| TF-10 | Testing | Vitest + Playwright `[OPEN]` | Jest | Speed | none | L | Playwright config exists; version exists |
+| TF-11 | Monorepo | pnpm 12.29.0 + Turborepo 2.11.14 (`[EXISTING]`) | npm workspaces | — | none | L | Versions exist |
+| TF-12 | TypeScript | Repo pins `^5`; registry latest is 7.0.2 | Stay on 5 | Upgrade risk | none | L | `[OPEN]` OD-F2 |
+| TF-13 | Redis/Valkey from the storefront | **None.** Storefront uses Next cache + CDN only | — | — | — | L | X-29 |
+
+## 21.2 Classification (Launch / Growth / Scale / Optional / Open / Not recommended)
+
+| Class | Items |
+|---|---|
+| **LAUNCH** | App Router routes in the canon; cached families with tags; client islands (price/ETA, pincode, cart, search, checkout steps); typed API client; Zod + Turnstile forms; `proxy.ts`; `/api/revalidate`; `(admin)` group; error/not-found boundaries; Playwright smoke; axe checks; self-hosted fonts |
+| **GROWTH** | Customer accounts and wishlist; reviews; comparison; coupons; alerts; enrichment screens; WhatsApp |
+| **SCALE** | Edge-injected nonces or a CDN Worker (only if CSP options C/D fail); image CDN tuning; i18n |
+| **OPTIONAL** | Framer-motion animations; analytics beyond consent-mode basics; Storybook |
+| **OPEN DECISION** | CSP option (X-23); bundler flag (OD-F1); TypeScript major (OD-F2); fate of `framer-motion`/`lucide-react` (X-33); progressive enhancement of add-to-bag without JS |
+| **NOT RECOMMENDED** | Global client store (Redux/Zustand); client-side money maths; nonce-everywhere for public pages; `unsafe-inline`/`unsafe-eval` as a permanent CSP; admin routes on public hosts; shipping the mock catalogue |
+
+## 21.3 CI gates (frontend view)
+
+Run today: install (`--frozen-lockfile`), lint, typecheck, build. Missing: unit tests, a11y, contract diff, e2e, bundle-size budget, CSP check, secret scan. Adding them is a ticket list, not something this document installs.
+
+## 21.4 Architectural decision register (frontend ADR index; none Owner-approved)
+
+| Proposed ADR | Subject | Label |
+|---|---|---|
+| ADR-PF1 | App Router + Cache Components stay (`next.config.ts` already sets them) | `[EXISTING]` |
+| ADR-PF2 | CSP strategy: SRI-first spike, nonce for dynamic families, `unsafe-inline` only as time-boxed exception (X-23) | `[OPEN]` |
+| ADR-PF3 | No global client store; server owns cart and money | `[DECISION]` (A.8) |
+| ADR-PF4 | Revalidation profiles per tag class (X-22) | `[CONFIRMED]` docs, test pending |
+| ADR-PF5 | Remove demo accounts, wishlist, reviews at Launch (D-41, AGENTS rule 13) | `[DECISION]` |
+| ADR-PF6 | Bundler flag and TypeScript major | `[OPEN]` |
+
+---
+
+# 22. Additional diagrams
+
+## 22.1 Frontend dependency graph (actual, from the import graph; demo code)
+
+```mermaid
+flowchart LR
+    App[App.tsx] --> Router[router/Router.tsx]
+    App --> Layout[components/layout/Layout]
+    App --> Views[views/*]
+    Layout --> Store[state/StoreContext]
+    Layout --> Header[SiteHeader]
+    Layout --> Footer[SiteFooter]
+    Views --> Store
+    Views --> Repo[services/productRepository]
+    Views --> UI[components/ui/*]
+    Views --> Prod[components/product/*]
+    Prod --> Store
+    Prod --> Router
+    Prod --> Fmt[utils/format]
+    Repo --> Mocks[mocks/products.ts]
+    Repo -.unused stub, fetch.-> Http[HttpProductRepository]
+    Store --> Types[types/product, types/commerce]
+    Prod --> Icons[components/icons]
+    Views --> Icons
+```
+
+Fan-in facts: `icons.tsx` 21, `types/product.ts` 20, `Router.tsx` 18, `StoreContext.tsx` 16. These four modules are the first things the migration touches: replacing `Router.tsx` and `StoreContext.tsx` changes 18 and 16 files respectively, so they are removed **last**, behind the new routes (section D.7).
+
+## 22.2 Frontend → backend communication graph (target)
+
+```mermaid
+flowchart LR
+    subgraph Browser
+        ISL[Client islands]
+    end
+    subgraph Storefront[Next server]
+        RSC[Server components + cache]
+        RH[Route handlers: /api/revalidate, /api/health]
+        PX[proxy.ts]
+    end
+    subgraph Backend
+        PUB[/api/v1 SF-01..33/]
+        ADM[/admin/api/v1 AD-01..14/]
+    end
+    ISL -->|NEXT_PUBLIC_API_BASE_URL, guest cookie| PUB
+    RSC -->|API_BASE_URL| PUB
+    PX --> RSC
+    ADMUI["(admin) pages"] -->|staff cookie| ADM
+    Backend -->|HMAC tags| RH
+```
+
+## 22.3 Target component hierarchy `[Proposal]`
+
+```mermaid
+flowchart TD
+    RL[Root layout: fonts, tokens, skip link, consent] --> SG["(shop) layout: header, menu, footer, bag drawer"]
+    RL --> CG["(checkout) layout: minimal header, trust strip"]
+    RL --> IG["(info) layout"]
+    RL --> AG["(admin) layout: host guard, nav by permission"]
+    SG --> HOME[Home: CmsBlocks]
+    SG --> LIST[Listing: ListingHeader, ProductFilters, ProductGrid]
+    SG --> PDPm[PDP: PdpLayout → Title, Price island, VariantPicker, BuyBox island, Specs, Description, Compatibility, Related]
+    CG --> CART[Cart: CartLine, CartSummary, CartSplitNotice]
+    CG --> REQ[Request: RequestForm, QuoteCard, PayQuoteButton]
+    CG --> CHK[Checkout: ContactForm, AddressForm, GstinField, PaymentStep]
+```
+
+---
+
+# 23. Cross-Application Integration Architecture
+
+This section is the **shared** integration contract between the frontend and the backend blueprints. The text from the next heading to the end of the section is identical in both documents.
+
+> Added by the architecture deep-dive. Everything below is a **design**, labelled with the canon's labels. It repeats no decision from the Plan and changes none. Where it adds a proposal (`[Proposal]`) it says so. Nothing in this section was executed or built.
+>
+> Source of truth for every identifier: the shared canon (SF/WH/AD ids, module map, cache tags), Plan §20, §26, §27 and the conflict register. If this section and the shared canon disagree, the canon wins.
+
+## CAI.1 Applications and their boundaries
+
+| App | Where it runs | Repository path | Status today | Talks to |
+|---|---|---|---|---|
+| Storefront (public) | Next.js 16 Node server behind Cloudflare, host `luxtronics.in` | `apps/storefront` | **EXISTS — PARTIALLY IMPLEMENTED**: a client-only demo island (`app/[[...slug]]/ClientApp.tsx` loads `src/App.tsx` with `ssr:false`); no real API call is made | Backend `/api/v1`, Cloudflare, imgproxy (image URLs only) |
+| Staff console | `(admin)` route group of the **same** Next app, host `admin.luxtronics.in` only (D-10) | `apps/storefront/src/app/(admin)` | **NEW** (not on disk) | Backend `/admin/api/v1` |
+| Backend `api` profile | Spring Boot jar, `api` profile | `backend/app` | **EXISTS — PARTIALLY IMPLEMENTED**: application class, 8 `package-info.java`, one architecture test; no controller, no table | PostgreSQL, Razorpay, MSG91, SES, object storage |
+| Backend `worker` profile | Same jar, `worker` profile (JobRunr, ShedLock) | `backend/app` | **NEW** behaviour; profile file exists but is empty | PostgreSQL, Sunsky (only through `SunskyGateway`), object storage |
+| Sunsky client library | Plain Java module used by `supplier` | `backend/sunsky-client` | **EXISTS (empty)** | Sunsky Open API |
+| Generated API client | Workspace package | `packages/api-client` | **EXISTS — PARTIALLY IMPLEMENTED**: `openapi.json` has empty `paths`; `schema.d.ts` is generated, never edited by hand | Used by storefront only |
+| Shared UI / utils / config | Workspace packages | `packages/{ui,utils,config}` | `ui`, `utils` placeholders; `config` has tsconfig bases and a Tailwind theme file | Storefront |
+| E2E | Playwright | `e2e/` | **EXISTS (config only)** | Storefront + backend on staging |
+
+**One writer rule `[Decision]`:** the storefront never reads or writes PostgreSQL, never holds the Sunsky credentials, never computes money, tax, availability or ETA. The browser never calls the backend directly except for the client islands named in CAI.2, and then only the public SF endpoints with the guest cookie.
+
+## CAI.2 Integration matrix (who calls whom, with what, and what fails)
+
+| # | From → To | Channel | Auth | Carries | Idempotent? | Failure behaviour (caller) | Scope |
+|---|---|---|---|---|---|---|---|
+| 1 | Browser → Storefront (Next) | HTTPS via Cloudflare | none / cookies | HTML, RSC payloads, static assets | n/a | Cloudflare serves stale cached HTML only for cache-tagged public pages | L |
+| 2 | Storefront server → Backend `/api/v1` (RSC, route handlers, server actions) | HTTPS, JSON, `API_BASE_URL` | public endpoints; guest cookie forwarded by the server | SF-01..SF-33 reads | GET yes | Read timeout (`[Proposal]`, value to be set by load test) then error boundary or last cached render; no retry on writes | L |
+| 3 | Browser island → Backend `/api/v1` | HTTPS, JSON, `NEXT_PUBLIC_API_BASE_URL`, CORS allow-list | guest cookie, `Idempotency-Key` on creating POSTs | price/ETA island, pincode check, cart, checkout, OTP | POST only with key | Inline error from the RFC 9457 problem; user can retry the same key | L |
+| 4 | Backend → Storefront `POST /api/revalidate` | HTTPS | `X-Lux-Timestamp` + `X-Lux-Signature` = HMAC-SHA256(`timestamp + "." + body`), secret `REVALIDATE_HMAC_SECRET`; reject if older than 5 min | up to 500 cache tags per call, batched every 2 s | Yes (`revalidateTag` is idempotent) | Outbox row retried with backoff; the TTL (`cacheLife`) is the safety net, so a missed call never leaves a page stale forever | L |
+| 5 | Staff browser → Staff console → Backend `/admin/api/v1` | HTTPS on the API host | Cloudflare Access + staff session cookie (host-only on the API host, `Path=/admin/api`, `SameSite=Strict`, X-28) + TOTP + permission check per facade call | AD-01..AD-14 | writes carry `Idempotency-Key` for bulk actions | Problem JSON; a 401 sends the staff user to `/admin/login` | L |
+| 6 | Backend → Razorpay | HTTPS | key id + secret (server only) | create order, fetch payment, refund | create-order with receipt = our `order_no`; refund with our idempotent request key | Never blind-retry a call whose outcome is unknown: record `payment_attempt` as `UNKNOWN`, reconcile by fetch (CAI.6) | L |
+| 7 | Razorpay → Backend `POST /webhooks/razorpay` (WH-01) | HTTPS | HMAC-SHA256 of the raw body | payment events | Inbox table keyed by event id | Always 2xx after durable insert; processing is a job | L |
+| 8 | Backend → MSG91 / SES | HTTPS / SMTP-API | provider secrets (server only) | OTP SMS, order email | per-send dedupe key | Delivery log; one provider failure never blocks order commit | L |
+| 9 | MSG91 → Backend (WH-04), Shiprocket → Backend (WH-02) | HTTPS | provider secret / shared-secret header | delivery and shipment status | Inbox + dedupe | 2xx after insert | L |
+| 10 | Worker → Sunsky (through `SunskyGateway` only) | HTTPS POST form-encoded, MD5-signed | Sunsky key/secret (server only; Appendix C names) | list, detail, categories, price+freight, balance, bills, image change list | reads only at Launch | No retry on non-idempotent calls; throttle (empty-message error) triggers adaptive interval; `createOrder` does **not exist** in the Launch build (AGENTS rule 4, REQ-28, D-40) | L |
+| 11 | Sunsky → Backend (WH-03) | HTTPS | **unsigned** (path token, rate and size limits) | shipped / cancelled / tracking hint | Treated as a hint only | Queues `RefreshSupplierOrder`; never trusted as state | L |
+| 12 | Backend → object storage (R2/S3) | HTTPS | server credentials / pre-signed URLs | image originals, derivatives, return photos, invoices | key = content hash | Retry job; image fetch queue is checkpointed | L |
+| 13 | Browser/Cloudflare → imgproxy | HTTPS | URL signature (server signs, `catalog.media`) | image derivatives | n/a | Fallback image; no hot-linking of third-party hosts | L |
+| 14 | Backend → PostgreSQL | JDBC | per-profile DB roles `[Proposal]` | all state, jobs, sessions, rate-limit buckets, outbox | transactional | Fail closed; `/health` red | L |
+| 15 | Backend → Valkey | — | — | **not present at Launch** (D-06; see backend blueprint section 22 (Redis/Valkey evaluation)) | — | — | S (only if a benchmark or failure test justifies it) |
+
+## CAI.3 API contract ownership
+
+| Contract | Owner (single writer) | Format | Consumers | Change rule |
+|---|---|---|---|---|
+| Public storefront API (SF-01..SF-33) | Backend, one controller per area (`web` sub-package) | OpenAPI 3.1 produced from code by springdoc `[Proposal: tool]`, exported by `infra/scripts/export-openapi.sh` (**EXISTS, placeholder**) | `packages/api-client` | Additive changes only inside `/api/v1`; a breaking change is a new path version and an ADR (Plan §26.1) |
+| Staff API (AD-01..AD-14) | Backend `ops.admin` and each owning area | OpenAPI, separate document | storefront `(admin)` group, via the same generated client with a second base URL | Same |
+| Webhooks (WH-01..WH-05) | Backend | Provider formats; verified, never generated | Providers | Provider contract; fixtures under `backend/app/src/test/resources/wiremock` (**EXISTS, empty**) |
+| Revalidation call | **Storefront** defines the receiving contract; **backend** implements the sender | HMAC, JSON `{tags:[...]}` | Backend → storefront | Shared canon is the specification |
+| Generated TypeScript types | Generated; **never hand-edited** (AGENTS rule 7) | `packages/api-client/src/schema.d.ts` | Storefront | Regenerate; a CI step must fail if the committed file differs from regeneration `[Proposal]` |
+| Error contract | Backend `shared.problem` | RFC 9457 + `code` registry | Storefront maps `code` to copy | New code = backend ticket + storefront copy ticket |
+
+Drift control `[Proposal]`: (1) the backend publishes `openapi.json` as a CI artefact; (2) the frontend CI regenerates `schema.d.ts` and fails on diff; (3) contract tests (WireMock stubs built from the same OpenAPI) run in the storefront's e2e. None of these three steps exists today: `ci-backend.yml` and `e2e-pr.yml` are `workflow_dispatch` placeholders and `ci-frontend.yml` has no test step.
+
+## CAI.4 Shared DTOs and where they live
+
+There is **no shared Java/TypeScript source**. DTOs are *generated* in one direction: backend Java records → OpenAPI → TypeScript types in `@lux/api-client`.
+
+| DTO family | Defined in (backend) | Appears in (frontend) | Rule |
+|---|---|---|---|
+| `Money` `{amountPaise, currency, display}` | `shared.money` | Price components render `display`; they never format or add money | `[Decision]` money is computed only by the backend |
+| `Problem` (RFC 9457) | `shared.problem` | One `ApiError` type in the client wrapper | One mapping table `code → copy` |
+| `Page<T>` / cursor `{items, nextCursor}` | `shared.web` cursor codec | `usePaginatedQuery`-style helpers | Cursors are opaque strings |
+| Product page, listing card, menu, content blocks | `catalog` root-package records | Server components | Public field list is an allow-list; **no supplier price, supplier id, margin or raw payload ever appears** (AGENTS conduct; see finding X-31) |
+| Cart, checkout session, import request, quote | `commerce` records | Client islands + server components | Server-computed totals only |
+| Lookup session, order view, invoice link | `customer`, `commerce.order`, `pricing.tax` records | `/track` | Masked contact details |
+
+Zod (`packages/utils`, **placeholder today**) is for *form* validation in the browser. It is not a second source of truth for server DTOs. `[Decision]` in Part E of the frontend blueprint.
+
+## CAI.5 Authentication and session flow
+
+| Actor | Mechanism | Cookie / token | Lifetime | Where checked |
+|---|---|---|---|---|
+| Anonymous shopper | Guest cart | `cart_id` HttpOnly (canon); Secure and SameSite=Lax are `[Proposal]` | Plan §20 value `[Open]` for exact days | `commerce.cart` |
+| Shopper looking up an order | OTP (SMS via MSG91, email via SES) then a lookup session | HttpOnly session cookie issued by `customer.customer`; session store is PostgreSQL (Spring Session JDBC, D-06) | Short, sliding `[Open]` | Each lookup facade call |
+| Staff | Cloudflare Access in front; then username + TOTP | Host-only on API host, `Path=/admin/api`, `SameSite=Strict` (X-28) | Short; re-auth for sensitive actions | `ops.admin` `can(staff, permission)` on every facade method |
+| Machines | Webhook secrets / HMAC | none | per request | Controller filter |
+
+Customer accounts, passwords and social login are **Growth** (SF-G2, LUX-086) and must not be built before the Launch items (AGENTS rule 13).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant B as Browser
+    participant S as Storefront (Next)
+    participant A as Backend api
+    participant DB as PostgreSQL
+    participant M as MSG91 / SES
+    B->>S: GET /track
+    S-->>B: Form (Turnstile widget)
+    B->>A: POST /api/v1/lookup/otp/send (SF-22, Turnstile token)
+    A->>DB: rate-limit bucket check + create otp_challenge (hashed code)
+    A->>M: send OTP (outside the DB transaction)
+    A-->>B: 202 (no hint whether the contact exists)
+    B->>A: POST /api/v1/lookup/otp/verify (SF-23)
+    A->>DB: verify hash, attempts, expiry, then create lookup session
+    A-->>B: 204 + Set-Cookie lookup session (HttpOnly, Secure)
+    B->>A: GET /api/v1/lookup/orders/{orderNo} (SF-24, cookie)
+    A->>DB: authorise: session contact owns orderNo
+    A-->>B: order view (masked contact data)
+```
+
+Cross-app responsibilities: the storefront never stores the OTP, the session id or any token in `localStorage`; the backend never returns a different "not found" for unknown contact vs unknown order (anti-enumeration).
+
+## CAI.6 Payment flow (request-then-pay and instant checkout)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant B as Browser
+    participant A as Backend api
+    participant R as Razorpay
+    participant W as Backend worker
+    participant DB as PostgreSQL
+    B->>A: POST /checkout/sessions/{id}/place-order (SF-20, Idempotency-Key)
+    A->>DB: tx: order PENDING_PAYMENT + payment_attempt CREATED + outbox
+    A->>R: create order (receipt = order_no)  [after commit]
+    A-->>B: razorpay order id + public key id
+    B->>R: Razorpay Checkout (card/UPI/netbanking in Razorpay's frame)
+    R-->>B: payment id + signature
+    B->>A: POST /payments/razorpay/verify (SF-21)
+    A->>DB: verify signature (constant-time), mark CAPTURED_PENDING_CONFIRM
+    R->>A: POST /webhooks/razorpay (WH-01, HMAC of raw body)
+    A->>DB: inbox row (dedupe by event id) then 2xx
+    W->>DB: process inbox: order PAID, invoice job, notification job
+    W->>R: if outcome unknown: fetch payment (never blind re-capture)
+```
+
+Rules that bind both applications:
+1. **The browser's "success" is never the source of truth.** Order state moves to PAID only from the verified webhook or a server-side fetch.
+2. Import lines: **no payment link before the customer has accepted a fresh quote** (D-39, §A6). The quote carries `validUntil` and a ±3 % tolerance rule `[Decision]`; an expired quote cannot be paid (SF-17 returns a problem with code `quote.expired`).
+3. Card data never touches either of our servers (Razorpay Checkout runs in its own frame).
+4. Refunds are staff actions (AD group for orders) with an idempotency key and an audit row.
+5. COD does not exist at Launch (D-41). UPI/card/netbanking only.
+
+## CAI.7 Cart and checkout flow
+
+Cart is **server-side** from Launch (SF-10..SF-13): the browser holds only `cart_id`. The demo's `localStorage` cart (`StoreContext`, key `luxtronics_store_v2`) is **REPLACED**, not migrated (frontend blueprint section D, row 44).
+
+| Step | Storefront | Backend | State owner |
+|---|---|---|---|
+| Add to cart | Island posts SF-11 with `variantId`, `qty` | `CartFacade.addItem` validates purchasable (`CatalogFacade.isPurchasable`), snapshots no price | `commerce.cart` |
+| View cart | Server component or island calls SF-10 | Prices and ETA recomputed on read; stocked and import lines **split** | backend |
+| Pincode | Cookie `lux_pin` + SF-09 | `InventoryFacade.availability` | backend |
+| Checkout (stocked lines) | Forms with Zod; SF-18/19/20 | Totals, GST split, shipping computed server-side | `commerce.checkout` |
+| Import line | `/request` form, SF-15 | Creates request, queues quote job; quote shown via SF-16 | `commerce.checkout` + `supplier.quote` |
+
+The storefront shows `display` strings and never recomputes. The demo rule `shippingFee = 0 if subtotal>=999 else 79` in `StoreContext.tsx` is **not carried over**; shipping is a backend rule.
+
+## CAI.8 Catalogue sync flow (Sunsky → published product → storefront)
+
+```mermaid
+flowchart LR
+    SK[Sunsky Open API] -->|signed POST, throttled| GW[supplier.gateway<br/>lanes + Bucket4j + breaker]
+    GW --> SYNC[supplier.sync<br/>staging + checkpoint + merge]
+    SYNC -->|SupplierBatchApplied| CAT[catalog.catalog<br/>publish rules]
+    CAT -->|ProductPublished / Updated| PR[pricing.pricing<br/>recompute]
+    PR -->|PriceChanged| OB[(outbox)]
+    CAT --> OB
+    OB --> RV[revalidation sender<br/>batch 500 tags / 2 s]
+    RV -->|HMAC POST /api/revalidate| ST[Storefront cache tags]
+    CAT --> SRCH[catalog.search<br/>FTS + trigram]
+    CAT --> MED[catalog.media<br/>image fetch queue]
+    MED --> OS[(object storage)]
+    OS --> IMG[imgproxy] --> CF[Cloudflare]
+```
+
+Constraints that shape this flow (evidence labels from the Sunsky audit, F-numbers in `docs/v5/03`): ~1 request per 1.5 s; empty-message error means throttle; a 1,000,000-result pagination cap with silently repeated pages; batch-published changes need an overlap re-scan; the timestamp zone is unknown (S-06); no stock quantity is provided, so **the storefront must never show a stock count**.
+
+## CAI.9 Cache invalidation flow
+
+| Layer | What | Key / tag | TTL / trigger | Owner |
+|---|---|---|---|---|
+| Cloudflare | HTML for cached families, static assets, signed image URLs | URL | `s-maxage` set by Next from `cacheLife`; purge on revalidate `[Proposal]` | Storefront + edge config |
+| Next Cache Components | Server component results | tags `product:{id}`, `category:{id}`, `device:{id}`, `home`, `menu`, `content:{slug}` | `cacheLife` + `revalidateTag` | Storefront |
+| Backend in-process cache (Caffeine) | Menu, settings, FX rate, flags | key per setting | short TTL + event eviction | Owning module |
+| PostgreSQL | Source of truth, materialised read models `rm_*` `[Proposal, X-25]` | — | refresh by job | Owning module |
+
+Profile per tag class (X-22, `[Confirmed]` from bundled docs, test pending): `{ expire: 0 }` for price and availability tags so REQ-12 is met; `"max"` for content tags.
+
+```mermaid
+sequenceDiagram
+    participant J as Worker job (price recompute)
+    participant DB as PostgreSQL (outbox)
+    participant S as Revalidation sender
+    participant N as Storefront /api/revalidate
+    participant C as Cloudflare
+    J->>DB: tx: new price + outbox(tag product:18342)
+    S->>DB: poll outbox, batch up to 500 tags / 2 s
+    S->>N: POST tags, X-Lux-Timestamp, X-Lux-Signature
+    N->>N: verify HMAC, reject if older than 5 min
+    N->>N: revalidateTag(tag, {expire:0})
+    N-->>S: 200
+    S->>DB: mark delivered (else retry with backoff)
+    Note over N,C: next request is a blocking miss, then Cloudflare caches the fresh page
+```
+
+## CAI.10 Job communication
+
+Jobs never call the storefront directly. They (a) write rows, (b) publish domain events through `shared.events` (Spring Modulith event publication registry, persisted), and (c) write outbox rows that a sender delivers. JobRunr runs only in the `worker` profile; ShedLock guards `@Recurring` singletons. A job that calls an external service writes its **intent first**, commits, then calls out (no HTTP inside a transaction, backend blueprint A.4).
+
+| From | To | Mechanism | Guarantee |
+|---|---|---|---|
+| Controller (`api`) | Job (`worker`) | JobRunr enqueue in the same PostgreSQL | At-least-once; handlers idempotent |
+| Module A | Module B | `@ApplicationModuleListener` on a `shared.events` record | At-least-once, persisted publication |
+| Backend | Storefront | Outbox → HMAC call (CAI.9) | At-least-once, TTL safety net |
+| Backend | Staff | Job status rows read by AD endpoints | Poll |
+
+A job with an uncertain external side effect (for example a refund or a supplier order status) is marked `UNKNOWN` and **reconciled by a read**, never re-fired (project rule "never blindly retry").
+
+## CAI.11 Error contract
+
+All `/api/v1` and `/admin/api/v1` errors are RFC 9457 `application/problem+json`:
+
+```json
+{
+  "type": "https://luxtronics.in/problems/quote-expired",
+  "title": "Quote expired",
+  "status": 409,
+  "code": "quote.expired",
+  "detail": "This quote is no longer valid. Ask for a fresh one.",
+  "instance": "/api/v1/import-requests/RQ270115K7M2P/accept",
+  "requestId": "01J...",
+  "errors": [{ "field": "quantity", "message": "Must be at least 1" }]
+}
+```
+
+Rules (both apps): (1) `code` is stable and registered in `shared.problem`; the storefront maps `code` to copy and **never shows `detail` or any server text for 5xx**; (2) no stack trace, SQL, supplier payload or internal id in any problem; (3) `422` for validation, `409` for state conflicts, `429` with `Retry-After`, `503` when a dependency is down; (4) the storefront's `error.tsx` boundaries show a friendly state plus the `requestId`; (5) the backend logs the full cause server-side only.
+
+## CAI.12 Correlation IDs and observability
+
+| Signal | Origin | Propagation | Sink (Launch) |
+|---|---|---|---|
+| `X-Request-Id` | Storefront `proxy.ts` creates one if absent; browser islands send the one the page rendered with | Backend `RequestIdFilter` echoes it, puts it in MDC and in every problem body; worker jobs get `jobId` + the originating request id as a job parameter | Logs (CloudWatch) |
+| `traceparent` (W3C) | Storefront server → backend | Propagated into logs and traces | OpenTelemetry → CloudWatch/Sentry `[Proposal: sink]` |
+| Business ids | `order_no`, `request_no`, `variantId`, Razorpay `payment_id` | Logged as structured fields; **never** phone, email or address | Logs |
+| Metrics | Micrometer on backend; Next `instrumentation` on storefront | — | CloudWatch alarms (Plan §22 alert list) |
+
+PII rule: logs and error reports never contain customer contact data, OTPs, signatures or secrets (AGENTS rules 3 and 12). `.gitleaks.toml` (**EXISTS**) has a custom Sunsky-credential rule; the `security.yml` workflow that should run it is a placeholder today.
+
+## CAI.13 Deployment dependencies and order
+
+| Order | Unit | Depends on | Notes |
+|---|---|---|---|
+| 1 | PostgreSQL 18 (+ Flyway migrations) | none | `db/migration` is **empty today**; expand-and-contract only (AGENTS rule 8) |
+| 2 | Backend `api` and `worker` jars | DB migrated | Same artefact, two processes; `worker` can be deployed before `api` |
+| 3 | Object storage + imgproxy | none | Needed before images publish |
+| 4 | Storefront | Backend `api` reachable at build time only if a page is prerendered with data `[Proposal: avoid]`; runtime-only fetches preferred | Cache starts cold; the first requests are misses |
+| 5 | Cloudflare config (cache rules, WAF, Access for `admin.`) | DNS | `infra/terraform` is `.gitkeep` only |
+| 6 | Secrets (Appendix C names) | Secrets manager | Never in repo |
+
+Backward compatibility window: the backend must serve **N and N-1** of the OpenAPI document while a new storefront rolls out (additive-only rule, CAI.3). A storefront deploy never needs a backend deploy first for read paths already in `/api/v1`.
+
+Rollback: storefront and backend roll back independently; migrations never roll back (contract phase only after N-1 is gone).
+
+## CAI.14 Cross-application security responsibilities
+
+| Control | Storefront | Backend | Edge (Cloudflare) |
+|---|---|---|---|
+| TLS, HSTS | HSTS header | Behind TLS terminator | Terminates, redirects HTTP |
+| CSP / security headers | `next.config.ts` + `proxy.ts` (X-23 open) | JSON responses with `nosniff`, no CSP needed | Optional extra |
+| CORS | n/a | Allow-list of storefront origins only; no `*` with credentials | — |
+| CSRF | SameSite cookies; state-changing calls need `Idempotency-Key` or custom header `[Proposal]` | Verifies `Origin`/`Host` on cookie-authenticated POSTs `[Proposal]` | — |
+| Bot / abuse | Turnstile widget | Turnstile verification + Bucket4j buckets in PostgreSQL | WAF rate rules |
+| Secrets | Server-only env; only `NEXT_PUBLIC_*` reaches the browser (Turnstile site key, API base) | Secrets manager | — |
+| Admin isolation | `(admin)` only on `admin.` (D-10); 404 elsewhere via `proxy.ts` | Staff permissions on every facade method | Access policy |
+| Webhook trust | n/a | Verify before parse; unsigned Sunsky callback is a hint only | IP allow-lists where provider publishes them `[Open]` |
+| Untrusted HTML | Renders only sanitised `descriptionHtml` through an allow-list renderer | OWASP sanitizer at ingest | — |
+| Supplier data | Never receives supplier price/id | Never logs raw supplier payload | — |
+
+## CAI.15 Master integration matrix (Launch features)
+
+Columns: Feature | Frontend file (NEW unless stated) | Frontend service | API | Backend controller | Backend service | Repository | DB tables (schema) | Events/jobs | Security | Tests.
+`[Proposal]` names follow backend blueprint §B.2 and frontend blueprint §B.3 and §B.4; **none of the NEW files exists today**. DB table names are indicative until `DATABASE_SCHEMA.md` is written (Plan §10).
+
+| Feature | Frontend file | Frontend service | API | Backend controller | Backend service | Repository | DB tables | Events / jobs | Security | Tests |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Menu | `app/(shop)/layout.tsx` | `lib/api/catalog.ts` | SF-01 | `catalog.catalog.web.MenuController` | `CatalogFacade` | `store.TaxonomyRepository` | `catalog.category` | `CategoryChanged` → tag `menu` | Public, cached | Contract + render snapshot |
+| Product page | `app/(shop)/p/[slug]/page.tsx` | `lib/api/catalog.ts` | SF-03, SF-04 | `ProductController` | `ProductPageFacade` (composes pricing, inventory) | `ProductReadQueries` (JdbcClient) | `catalog.product`, `catalog.variant`, `pricing.variant_price` | `ProductPublished`, `PriceChanged` → tag `product:{id}` | Allow-listed fields only | No-supplier-field test |
+| Search | `app/(shop)/search/page.tsx` | `lib/api/search.ts` | SF-05, SF-06 | `SearchController` | `SearchFacade` via `SearchPort` | `PgSearchAdapter` | `search.document` | reindex job | Rate limit | Relevance benchmark T-08 |
+| Pincode / ETA | `components/.../PincodeCheck` | `lib/api/availability.ts` | SF-09 | `AvailabilityController` | `InventoryFacade` | inventory store | `inventory.pincode`, `inventory.eta_rule` | — | Public, rate-limited | ETA range tests |
+| Cart | `app/(checkout)/cart/page.tsx` | `lib/api/cart.ts` | SF-10..13 | `CartController` | `CartFacade` | cart store | `cart.cart`, `cart.cart_item` | — | Guest cookie | Cart idempotency |
+| Import request | `app/(checkout)/request/...` | `lib/api/requests.ts` | SF-15..17 | `ImportRequestController` | `CheckoutFacade` + `SupplierFacade.requestQuote` | checkout store | `checkout.import_request`, `checkout.quote` | `QuoteRequested`, `QuoteReceived`, quote job | Turnstile, OTP contact, idempotency | Quote tolerance tests |
+| Checkout + pay | `app/(checkout)/checkout/page.tsx` | `lib/api/checkout.ts` | SF-18..21 | `CheckoutController`, `PaymentController` | `CheckoutFacade`, `PaymentFacade` | order + payment stores | `sales.customer_order`, `sales.order_line`, `payment.payment_attempt` | outbox, invoice job | HMAC verify, constant-time | `PlaceOrderIdempotencyTest`, webhook replay |
+| Razorpay webhook | — | — | WH-01 | `RazorpayWebhookController` | `PaymentFacade` | inbox store | `payment.webhook_inbox` | processing job | HMAC raw body | Replay + bad signature tests |
+| OTP lookup | `app/track/page.tsx` | `lib/api/lookup.ts` | SF-22..27 | `LookupController` | `LookupFacade` | customer store | `customer.otp_challenge`, `customer.lookup_session` | notification job | Turnstile, buckets, anti-enumeration | OTP brute-force test |
+| Content / CMS | `app/(info)/[page]/page.tsx` | `lib/api/content.ts` | SF-30..32 | `ContentController` | `ContentFacade` | content store | `content.page`, `content.block` | `ContentPublished` → tag `content:{slug}` | Sanitised HTML | Sanitiser tests |
+| Revalidation | `app/api/revalidate/route.ts` | — | callback | (sender in backend) | outbox sender | outbox | `shared.outbox` `[Proposal]` | batch job | HMAC + 5 min window | Signature + stale tests |
+| Staff console | `app/(admin)/admin/**` | `lib/api/admin.ts` | AD-01..14 | per-area `Admin*Controller` | facades with `can()` | per area | per area + `admin.audit_log` | audit | Access + TOTP + permission | Permission matrix tests |
+
+Rows for supplier sync, media, pricing, returns, invoices follow the same pattern in backend blueprint §B.2 and the API index in section 2 and are not repeated here.
+
+## CAI.16 What this section deliberately does not decide
+
+Exact cookie lifetimes, the OTP length and attempt limits, the CSP strategy (X-23), the request-number format (X-26), the reporting-view contract (X-25) and the Valkey question (backend blueprint section 22 (Redis/Valkey evaluation)). Each remains `[Open]` with a named owner in the final section of each blueprint.
+
+
+---
+
+# 24. Quality review tied to files
+
+| # | Finding | File(s) | Evidence | Sev | Fix by |
+|---|---|---|---|---|---|
+| QF-1 | No test runner or tests | `apps/storefront/package.json`, `.github/workflows/ci-frontend.yml` | X-34 | H | CI tickets |
+| QF-2 | App is client-only; empty HTML for crawlers | `app/[[...slug]]/ClientApp.tsx` | ssr:false | H | LUX-038..040 |
+| QF-3 | Supplier cost and id in the bundle | `types/product.ts`, `mocks/products.ts` | X-31 | H if deployed | before any public deploy |
+| QF-4 | Money computed in the browser | `state/StoreContext.tsx`, `views/CartPage.tsx` | shipping rule, totals | H | backend authority (CAI.7) |
+| QF-5 | Seeded demo cart, simulated orders, fake user | `state/StoreContext.tsx`, `views/CheckoutPage.tsx` | X-35 | M | removal |
+| QF-6 | `StoreContext.tsx` mixes six concerns in 441 lines | same | read | M | removal (A.8) |
+| QF-7 | `ProductDetail.tsx` is 632 lines | `components/product/ProductDetail.tsx` | line count | M | decomposition B.5 |
+| QF-8 | Unused dependencies | `package.json` | X-33 | L | LUX-038 |
+| QF-9 | Raw `<img>`, no `next/image` | 9 files | grep/graph | M | image tickets |
+| QF-10 | Google Fonts at runtime | `app/layout.tsx` | read | M | `next/font` |
+| QF-11 | No CSP or security headers | `next.config.ts` | read | H | section 18 |
+| QF-12 | `dangerouslyAllowSVG: true` | `next.config.ts` | X-18 | M | remove |
+| QF-13 | Stale npm lockfiles | `package-lock.json` (x2) | X-14 | L | remove |
+| QF-14 | Untracked random-named images | `public/images/` | listing | L | remove with mocks |
+| QF-15 | `HttpProductRepository` off-contract | `services/productRepository.ts` | X-30 | M | removal |

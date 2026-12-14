@@ -33,6 +33,17 @@
 16. Requirements traceability
 17. Implementation roadmap
 18. Final validation, open decisions and Owner approvals
+19. Deep-dive addendum: evidence closure, corrections, new conflicts X-29 to X-37
+20. Catalogue of existing files (backend, infrastructure, CI, packages)
+21. Call chains, module graph, database ownership, job and event graph
+22. Redis / Valkey and cache evaluation per use case
+23. Threat register
+24. Failure-scenario matrix
+25. Technology decision register, CI gates, architectural decision register
+26. Launch / Growth / Scale / Optional / Open / Not-recommended classification
+27. Additional diagrams (deployment, Sunsky integration)
+28. Cross-Application Integration Architecture (shared with the frontend blueprint)
+29. Quality review tied to files
 
 ---
 
@@ -3570,3 +3581,816 @@ The sequence below is also the dependency order inside each phase. A ticket star
 **Tech lead and Owner (architecture):** the five open `Q-` families above; X-23 CSP; X-25 reporting views; the nine proposed `REQ-BE-1..9` rows and the five `REQ-FE-1..5` rows added to Plan §24.6 before implementation; an **ADR for each `[Decision]` marked "Plan decision, no ADR"** that the team wants ratified (ADR-001, 004, 005, 006 exist only as placeholders).
 
 **Nothing here changes a decision.** Where this blueprint differs from a Plan row, the difference is a numbered conflict (section 15) with the source followed and the reason.
+
+---
+
+# 19. Deep-dive addendum: evidence closure, corrections and new conflicts
+
+> **Nature of sections 19 to 29.** These sections were appended by an architecture deep-dive. They **add** to sections 1 to 18 and change none of them. No identifier, decision, number, contract or business rule above was removed or altered. Where a statement above is factually wrong, the correction is listed in 19.3 and the original text is left in place. Nothing here was built, installed, migrated, deployed or executed against the application. Checks that were actually run are listed in 19.2 and nowhere else.
+
+> Placeholders `T-NEW` and `LUX-NEW` mean "an id to be assigned when the row is added to Plan §24.7 or to the ticket list". They are not existing ids.
+
+## 19.1 Reading coverage after the deep-dive
+
+| Source | Coverage at first writing (see "Coverage limits", section 15) | Coverage after this deep-dive |
+|---|---|---|
+| Plan §18 (admin and roles), §22 (infrastructure, CI/CD, flags, backups, observability), §23 (performance, caches) | Not read | **Read in full** |
+| `docs/v5/01_ARCHITECTURE_DECISION_REGISTER.md`, `04_RISK_REGISTER.md` | Not read | **Read in full** |
+| `docs/v5/03_SUNSKY_VERIFICATION_REGISTER.md` | Not read | First ~40 lines (F1 to F23) read; rest **not read** |
+| `docs/v5/07_FINAL_QUALITY_AUDIT.md` | Not read | §6 and §7 read |
+| `docs/upgrade/11_RED_TEAM_CHALLENGE.md` | Not read | §2, §8, §11, §12 read |
+| `docs/sunsky/SUNSKY_API_COMPLETE_AUDIT.md` | Not read | §1, §3, §5, §6.6, §11, §12, §17, §18, §19, §24, §28 read |
+| Plan §21, §28 to §31, §33 to §38, appendices other than C | Not read | **Still not read** |
+| Handbook v3.1 bodies; `docs/upgrade/05`; other `docs/v5` and `docs/upgrade` files | Not read | **Still not read** (headings listed only) |
+| Repository source, CI and infra | Read | Re-read; **the working tree contains 8,098 lines of storefront TS/TSX (37 files, counted by script) and very little else that is executable: the backend is a skeleton** (section 20) |
+
+The remaining unread sources are a known limit. Any statement in this document that depends on them is `[Open]`.
+
+## 19.2 Checks actually run during the deep-dive
+
+| Check | Result | Not proven |
+|---|---|---|
+| `npm view` on the storefront and tooling versions (next 16.4.6, react 19.3.0, tailwindcss 4.3.3, framer-motion 14.14.0, lucide-react 1.83.0, eslint-config-next 16.4.6, openapi-fetch 0.17.0, openapi-typescript 7.13.0, @playwright/test 1.66.0, turbo 2.11.14, pnpm 12.29.0) | All exist on the npm registry | That they install together, build, or pass tests |
+| Maven Central `maven-metadata.xml` for the backend coordinates in 25.2 | All exist; versions listed in 25.2 | **Compatibility with Java 25 and Spring Boot 4.2.0 is not proven.** Spike T-22 (LUX-078) is still required |
+| Mermaid 12.4.1 + jsdom parse of this file as it stood before section 19 | 23 blocks parsed, 0 failed | Rendering quality. The check parses; it does not draw |
+| Import graph of `apps/storefront/src` (script, 37 TS/TSX files) | Produced the callers/imports in section 20.6 | Runtime behaviour |
+
+No application build, lint, typecheck, unit test, e2e test, load test or security scan was run. None is claimed.
+
+## 19.3 Corrections to earlier statements (the original text stays; this is the correction)
+
+| # | Where | Earlier statement | Correction | Evidence |
+|---|---|---|---|---|
+| COR-1 | B.1 dependency table | Lists `jobrunr-spring-boot-starter` | For Spring Boot 4 a separately named artefact `jobrunr-spring-boot-4-starter` (9.1.0) is published. Do not assume the unsuffixed name targets Boot 4; confirm at LUX-078 | Maven Central metadata (RAN) |
+| COR-2 | B.1 | Generic Testcontainers coordinates | Testcontainers 2.x renamed modules (`org.testcontainers:testcontainers-postgresql` 2.0.5; the old `org.testcontainers:postgresql` ends at 1.21.4) | Maven Central metadata (RAN) |
+| COR-3 | B.1 | `springdoc-openapi-starter-webmvc-api` | For Boot 4 the springdoc line is 3.x (3.3.0 exists). Exact artefact chosen at LUX-078 | Maven Central metadata (RAN) |
+| COR-4 | X-27 | "Use the pom value until spike T-22, then move to the latest 4.2 patch" | `4.2.0` is also the current release on Maven Central today, so the instruction is satisfied; X-27 is **resolved in practice**, still re-check at LUX-078 | Maven Central metadata (RAN) |
+| COR-5 | Part K | WireMock named without a version | `wiremock-standalone` has **no stable 4.x**: latest is `4.0.0-beta.44`; latest stable is `3.13.2`. A `wiremock-spring-boot` 4.4.3 integration exists. Choosing a beta test dependency is a decision (25.3 TD-7), not a default | Maven Central metadata (RAN) |
+| COR-6 | Q-H3 (roles open) | Roles unknown | Plan §18.2 (now read) names the roles: Owner, Admin (tech), Catalogue manager, Pricing manager, Operations, Operations lead, Support, Finance, Marketing, Read-only. **Permission names remain `[Open]`** | Plan §18.2 (READ) |
+
+## 19.4 New conflicts (X-29 onward; same columns as section 15)
+
+| # | Topic | Source A says | Source B says | Resolution here | Status |
+|---|---|---|---|---|---|
+| X-29 | Valkey at Launch | Plan §23.3 item 4: "Valkey holds hot read models" | D-06 and Plan §22.2: **no Valkey before the Scale tier**; Caffeine and PostgreSQL only at Launch | **D-06 and §22.2 (the stricter rule).** §23.3 item 4 is read as a Scale-tier statement. Evaluation in section 22 | `[Decision]`; Tech-lead to confirm in an ADR |
+| X-30 | Storefront data-access stub | `HttpProductRepository` (storefront, unused) calls `/api/products`, `/api/products/batch`, `/{slug}/related`, `/similar`, `/bundle`, `/compare`, `/api/categories`, `/api/brands`, `/api/deals`, `/api/hero-slides` and its comment says "Spring Boot + Meilisearch" | Plan §26.2 defines `/api/v1/...` (SF-01..33); D-07: PostgreSQL search first, Meilisearch only if T-08 fails; no deals, bundles, compare or hero-slides endpoints exist in the Plan | **Plan §26.2 and D-07.** The stub is removed at migration; its endpoint list is not a contract | `[Confirmed]` |
+| X-31 | Supplier price in the client bundle | `types/product.ts` has `supplierPriceUsd` and `supplierProductId` ("Maps to Sunsky itemNo"); all 14 mock products carry both, plus `mrpPrice` and `discountPercent` | AGENTS conduct: do not expose supplier data; rule 9: no fake scarcity or urgency; "Keep supplier SKU, product family and storefront product identities distinct" | The demo data is removed before any public deploy (frontend §D row 58). The **public product DTO is an allow-list** (CAI.4) so supplier price and id can never reach a browser | `[Confirmed]` finding; mitigated by design |
+| X-32 | Third-party image hot-links | Eight mock products use Unsplash URLs | Image policy: images come from our origin (`img.luxtronics.in` via imgproxy) and the image CSP is restrictive | Remove with the mocks; `images.remotePatterns` lists only our hosts | `[Confirmed]` |
+| X-33 | Unused dependencies | `apps/storefront/package.json` declares `framer-motion ^14.14.0` and `lucide-react ^1.83.0` | No file under `src` imports either (import graph, RAN). `next/image` and `next/link` are also unused; raw `<img>` appears in 9 files | Decide at LUX-038: remove, or adopt with a bundle-size budget. Do not ship unused client libraries | `[Open]` (T-NEW) |
+| X-34 | CI has no test step | Plan §22 CI/CD expects unit, integration, contract and e2e gates | `.github/workflows/ci-frontend.yml` (the only real workflow) runs install, lint, typecheck, build; no test runner dependency exists in `package.json`; the other seven workflows are `workflow_dispatch` placeholders | Gate list in section 25.4; nothing is claimed as covered | `[Confirmed]` gap |
+| X-35 | Demo order id and seeded cart | `StoreContext.placeSimulatedOrder` builds `LUX-` + `Math.random`; default state pre-seeds the cart with two products, a wishlist item and recently viewed ids | Plan §10: `order_no` = `LX` + `yyMMdd` + 5 random Crockford characters from a server-side generator; AGENTS rule 9 | Server generates every business number. Demo logic is removed (frontend §D rows 44, 58) | `[Confirmed]` |
+| X-36 | Library coordinates | See corrections COR-1 to COR-3 | | Documented above; applied at LUX-078 | `[Open]` until spike |
+| X-37 | Handbook is still unread | Handbook v3.1 §22 is described as a generated copy of Plan §8 to §32 | Only headings were listed here | Treated as superseded by the Plan (X-20). Not re-verified | `[Open]` |
+
+---
+
+# 20. Catalogue of existing files (backend, infrastructure, CI, packages)
+
+> Scope of this section: every file or directory that exists on disk today, outside `apps/storefront` (which has its own catalogue in the frontend blueprint, section 16). Status vocabulary: **EXISTS — IMPLEMENTED** (does what its purpose says), **EXISTS — PARTIALLY IMPLEMENTED**, **EXISTS — PLACEHOLDER** (a name with no behaviour), **EXISTS — GENERATED/BUILD OUTPUT**. Files that are only proposed are catalogued in section B.2 and carry `NEW`; in this section they are written `PROPOSED — NOT YET IMPLEMENTED` where mentioned. Verdicts: **RETAIN**, **REFACTOR**, **REPLACE**, **REMOVE**.
+
+## 20.1 Backend build and application
+
+| Path | Status | What it contains today | Exports / role | Depends on | Called by | APIs / tables / env | Tests | L/G/S | Verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| `backend/pom.xml` | IMPLEMENTED (skeleton) | Parent `spring-boot-starter-parent` **4.2.0**; Java 25; property `spring-modulith.version` 2.2.0; modules `sunsky-client`, `app` | Build root | Maven Central | CI, developers | none | n/a | L | RETAIN; add dependency management at LUX-078 (25.2) |
+| `backend/app/pom.xml` | PARTIALLY IMPLEMENTED | Dependencies: `sunsky-client`, `spring-boot-starter`, `spring-modulith-starter-core`, test starters; `spring-boot-maven-plugin` | Application artefact | parent pom | CI | none | n/a | L | REFACTOR: add web, JDBC, Flyway, JobRunr, etc. in tickets (not before) |
+| `backend/sunsky-client/pom.xml` | PLACEHOLDER | Empty plain-Java library | Future `SunskyClient` | none | `app` | none | none | L | RETAIN |
+| `backend/app/src/main/java/in/luxtronics/LuxtronicsApplication.java` | IMPLEMENTED | `@SpringBootApplication @Modulithic(sharedModules="shared")` | Boot entry | Spring Boot, Modulith | JVM | none | `ModularityTests` | L | RETAIN |
+| `.../shared/package-info.java` | IMPLEMENTED | Marks `shared` | Shared kernel marker | Modulith | Modulith verifier | none | `ModularityTests` | L | RETAIN |
+| `.../{supplier,catalog,pricing,commerce,fulfillment,customer,ops}/package-info.java` (7 files) | IMPLEMENTED | `@ApplicationModule(displayName=...)` | Module markers | Modulith | verifier | none | `ModularityTests` | L | RETAIN |
+| `.../src/test/java/in/luxtronics/ModularityTests.java` | IMPLEMENTED | `ApplicationModules.of(LuxtronicsApplication.class).verify()` | Fails the build on a module-boundary violation | Modulith test | CI (when `ci-backend` exists) | none | itself | L | RETAIN; area boundaries need `AreaBoundaryTest` (A.3, PROPOSED — NOT YET IMPLEMENTED) |
+| `backend/app/src/main/resources/application.yml` | PARTIALLY IMPLEMENTED | Only `spring.application.name: luxtronics` | Config root | none | Boot | none | none | L | REFACTOR in tickets |
+| `application-api.yml`, `-worker.yml`, `-local.yml`, `-staging.yml`, `-prod.yml`; `src/test/resources/application-test.yml` | PLACEHOLDER | Empty (comments only) | Profile files | none | Boot profiles | none | none | L | RETAIN names; fill per ticket |
+| `backend/.env.example` | IMPLEMENTED | Names only: `SPRING_PROFILES_ACTIVE`, `SUNSKY_API_KEY`, `SUNSKY_API_SECRET` (empty), `SUNSKY_CREATE_ORDER_ENABLED=false`, `REVALIDATE_HMAC_SECRET` | Env contract | Plan Appendix C | developers | env vars listed | none | L | RETAIN. `SUNSKY_CREATE_ORDER_ENABLED` is reserved and must not be wired in the Launch build (X-24) |
+| `db/migration/.gitkeep` | PLACEHOLDER | Empty directory | Flyway location | none | Flyway (when added) | no tables exist | none | L | RETAIN; first migration is a ticket |
+| `prompts/enrichment/v1/`, `templates/email/`, `templates/invoice/` (`.gitkeep`) | PLACEHOLDER | Empty | Resources | none | none | none | none | G / L | RETAIN |
+| `src/test/resources/wiremock/{msg91,razorpay,shiprocket,sunsky}/` (`.gitkeep`) | PLACEHOLDER | Empty | Synthetic stubs location | none | tests (future) | none | none | L | RETAIN; synthetic data only (AGENTS rule 12) |
+| `backend/target/generated-spring-modulith/javadoc.json` and `build/generated-spring-modulith/javadoc.json` (repository root) | GENERATED/BUILD OUTPUT | Generated by a Modulith build on this machine. **Corrected path:** an earlier draft of this table named `backend/build/...`, which does not exist. Both paths are matched by `.gitignore` (lines 24 and 16) and `git ls-files` lists neither, so X-16's question "committed or untracked" is answered: **untracked and ignored** | none | none | none | none | none | — | No repository action needed; delete locally if wanted (X-16 can be closed) |
+
+Observed totals (read from disk): 1 application class, 8 `package-info.java`, 1 test class, 0 controllers, 0 services, 0 repositories, 0 migrations, 0 tables.
+
+## 20.2 Infrastructure
+
+| Path | Status | Content | Role | Env / ports | Tests | L/G/S | Verdict |
+|---|---|---|---|---|---|---|---|
+| `infra/docker/compose.yml` | IMPLEMENTED (local only) | Services: `postgres:18`, `minio`, `imgproxy:latest`, `wiremock`, `mailpit`. Local-dev default passwords are written in the file (local only, not secrets for any real system) | Local development stack | local ports | none | L | REFACTOR: pin `imgproxy` to a version, not `latest`; move defaults to an untracked `.env`; no Valkey/Meilisearch (consistent with D-06, D-07) |
+| `infra/docker/compose.observability.yml` | PLACEHOLDER | `services: {}` | Local observability | none | none | L | RETAIN |
+| `infra/scripts/export-openapi.sh`, `seed-local.sh` | PLACEHOLDER | Print a message and `exit 1` | OpenAPI export; local seed | none | none | L | RETAIN as ticket stubs |
+| `infra/scripts/build-redirect-map.ts`, `sanitize-fixtures.ts` | PLACEHOLDER | Throw "not implemented" | Redirect map; fixture sanitiser (rule 12 helper) | none | none | L | RETAIN |
+| `infra/k6/*.js` | PLACEHOLDER | One-line files | Load tests (T-NEW) | none | none | L | RETAIN |
+| `infra/terraform/**` | PLACEHOLDER | `.gitkeep` only | IaC (OpenTofu) | none | none | L | RETAIN; Plan §22.4 decides content |
+
+## 20.3 CI and repository governance
+
+| Path | Status | Content | Verdict / note |
+|---|---|---|---|
+| `.github/workflows/ci-frontend.yml` | IMPLEMENTED | checkout, pnpm, Node from `.node-version`, `pnpm install --frozen-lockfile`, lint, typecheck, build. **No test step** (X-34) | REFACTOR: add unit, a11y, contract and Playwright gates when their tools exist |
+| `.github/workflows/{ci-backend,deploy-backend,e2e-pr,infra,k6,nightly,security}.yml` | PLACEHOLDER (`workflow_dispatch` only) | No jobs that check anything | RETAIN as slots; **the absence of a running backend CI means `ModularityTests` is not yet enforced anywhere** |
+| `.github/dependabot.yml` | IMPLEMENTED | npm, maven, github-actions, docker ecosystems | RETAIN |
+| `.gitleaks.toml` | IMPLEMENTED | Custom rule for Sunsky credentials | RETAIN; wire into `security.yml` |
+| `.github/CODEOWNERS` | PLACEHOLDER | Entirely commented | REFACTOR when owners exist (module and `docs/` ownership) |
+| `package.json` (root), `pnpm-workspace.yaml`, `turbo.json`, `.node-version` (24.14.1), `.sdkmanrc` (java 25-tem) | IMPLEMENTED | Workspace tooling; `packageManager: pnpm@12.29.0`; node >=24 | RETAIN |
+
+## 20.4 Shared packages and e2e
+
+| Path | Status | Content | Verdict |
+|---|---|---|---|
+| `packages/api-client/openapi.json` | PLACEHOLDER | Valid stub with empty `paths` | REPLACE by exported backend OpenAPI |
+| `packages/api-client/src/schema.d.ts` | GENERATED | Generated; **never edited by hand** (AGENTS rule 7) | RETAIN; regenerate |
+| `packages/api-client/src/index.ts` | PARTIALLY IMPLEMENTED | Re-exports types only; dependencies `openapi-fetch`, `openapi-typescript` declared | REFACTOR: add the typed client factory (frontend §E) |
+| `packages/ui`, `packages/utils` | PLACEHOLDER | Package shells | RETAIN |
+| `packages/config` | PARTIALLY IMPLEMENTED | tsconfig base and nextjs presets, Tailwind `theme.css`, empty ESLint preset | REFACTOR: fill ESLint preset |
+| `e2e/package.json`, `e2e/playwright.config.ts` | PARTIALLY IMPLEMENTED | Config only; spec directories empty | RETAIN |
+
+## 20.5 Documents that are stubs
+
+`docs/newplan.md`, `docs/ARCHITECTURE.md`, `docs/API_CONTRACT.md`, `docs/DATABASE_SCHEMA.md`, `docs/TESTING.md` and the ADR-001 to ADR-006 files are pointer/placeholder documents (proposed, bodies TBD). AGENTS rule 11 requires them to be updated when behaviour changes. **Until they have bodies, this blueprint pair is the only written architecture reference**, and it is not an approved ADR.
+
+## 20.6 Where the real code is
+
+Of the real source in the repository, 8098 are the 37 TS/TSX files in `apps/storefront/src` (line counts from the import-graph script) and 55 are Java (counted). The backend is a skeleton. The detailed per-file catalogue for the storefront (exports, imports, callers, verdict) is in the frontend blueprint, section 16.
+
+---
+
+# 21. Backend call chains, module graph and database ownership
+
+> Everything here is `[Proposal]` unless it says EXISTS. No controller or table exists today.
+
+## 21.1 Call chains for Launch features
+
+Legend: `web` = controller (`api` profile only); `app` = application service (`@Transactional`); `facade` = root-package interface of the called module; `store` = repository; `job` = JobRunr (worker only).
+
+| # | Feature | Chain | Transaction boundary | Outbound call |
+|---|---|---|---|---|
+| 1 | Product page (SF-03) | `catalog.web.ProductController` → `ProductPageFacade.page` → `CatalogFacade` (own area) + `PricingFacade.priceOf` + `InventoryFacade.availability` → `store` reads (JdbcClient) | read-only | none |
+| 2 | Search (SF-05) | `SearchController` → `SearchFacade.search` → `SearchPort` → `PgSearchAdapter` | read-only | none |
+| 3 | Add to cart (SF-11) | `CartController` → `CartFacade.addItem` → `CatalogFacade.isPurchasable` → `CartRepository` | one tx | none |
+| 4 | Import request (SF-15) | `ImportRequestController` → `CheckoutFacade.requestImport` → store request + outbox(`QuoteRequested`) → commit | one tx | **after commit**: job `RequestQuote` → `SupplierFacade.requestQuote` → `SunskyGateway` (lane: quote) |
+| 5 | Accept quote (SF-17) | `CheckoutFacade.accept` → verifies quote not expired and within tolerance → `PaymentFacade.createPaymentOrder` (intent row first) | tx 1: intent; tx 2: store provider id | Razorpay create-order (not inside a tx) |
+| 6 | Place order (SF-20) | `CheckoutController` → `CheckoutFacade.placeOrder` (idempotency interceptor) → `TaxFacade.taxFor` + `PricingFacade` → `OrderFacade.create` → `PaymentFacade` | tx 1: order + lines + attempt + outbox; tx 2: provider id | Razorpay create-order |
+| 7 | Razorpay webhook (WH-01) | `RazorpayWebhookController` → verify HMAC on raw body → `payment.webhook_inbox` insert (dedupe) → 2xx; job `ProcessPaymentEvent` → `OrderFacade.markPaid` → events `OrderPaid` | inbox tx; job tx | `fetch payment` only when state is unknown |
+| 8 | Supplier sync | job `SyncListJob` → `SunskyGateway` → staging tables → merge tx per batch → event `SupplierBatchApplied` → listeners in `catalog` | per batch | Sunsky list/detail |
+| 9 | Publish product | `catalog` listener → publish rules (domain) → `ProductPublished` → `pricing` listener recompute → outbox tags | per product | none |
+| 10 | Revalidate | job `SendRevalidation` → batch ≤ 500 tags / 2 s → HMAC POST | none | storefront |
+| 11 | OTP lookup (SF-22/23) | `LookupController` → `LookupFacade.sendOtp` → Bucket4j bucket (PostgreSQL) + challenge row → after commit `NotificationFacade.send` | one tx then call | MSG91/SES |
+| 12 | Staff action (AD-*) | `Admin*Controller` → facade method → `StaffFacade.can` → action → `AuditFacade.audit` in the **same tx** | one tx | none |
+
+## 21.2 Module dependency graph (target; verified by `ModularityTests` once code exists)
+
+```mermaid
+flowchart TD
+    subgraph shared[shared kernel]
+        S1[money, id, time, problem, web, security, events]
+    end
+    OPS[ops<br/>admin, reporting]
+    SUP[supplier]
+    CAT[catalog<br/>catalog, media, search, content, seo]
+    PRC[pricing<br/>pricing, tax]
+    COM[commerce<br/>cart, checkout, payment, order]
+    FUL[fulfillment<br/>fulfillment, inventory]
+    CUS[customer<br/>customer, notification]
+    CAT -->|SupplierFacade| SUP
+    PRC -->|SupplierFacade| SUP
+    COM -->|CatalogFacade, PricingFacade, TaxFacade, InventoryFacade| CAT
+    COM --> PRC
+    COM --> FUL
+    FUL -->|SupplierFacade| SUP
+    CAT -->|PricingFacade, InventoryFacade| PRC
+    CAT --> FUL
+    COM -->|NotificationFacade, LookupFacade| CUS
+    CUS -->|OrderFacade| COM
+    OPS -.->|AuditFacade, SettingsFacade, StaffFacade used by all| shared
+    SUP -.->|events| CAT
+    CAT -.->|events| PRC
+    COM -.->|events| FUL
+    shared --- SUP
+```
+
+The one cycle risk is `commerce` ⇄ `customer` (lookup needs orders; checkout needs notifications). Resolution `[Proposal]`: `commerce` depends on `customer.NotificationFacade` only; `customer.LookupFacade` reads orders through a `commerce.OrderLookupFacade`. Modulith will reject any cycle; if it does, the cycle is broken with an event, not by relaxing the rule.
+
+## 21.3 Database ownership graph
+
+```mermaid
+flowchart LR
+    subgraph PG[PostgreSQL 18: one database, one schema per area]
+        direction TB
+        s1[supplier.*]:::own
+        c1[catalog.* media.* search.* content.* seo.*]:::own
+        p1[pricing.* tax.*]:::own
+        o1[cart.* checkout.* payment.* sales.*]:::own
+        f1[fulfillment.* inventory.*]:::own
+        u1[customer.* notification.*]:::own
+        a1[admin.* reporting.rm_*]:::own
+        j1[jobrunr_* shedlock sessions rate_limit outbox]:::infra
+    end
+    classDef own fill:#eef,stroke:#446;
+    classDef infra fill:#efe,stroke:#464;
+    SUPm[supplier module] --> s1
+    CATm[catalog module] --> c1
+    PRCm[pricing module] --> p1
+    COMm[commerce module] --> o1
+    FULm[fulfillment module] --> f1
+    CUSm[customer module] --> u1
+    OPSm[ops module] --> a1
+    SUPm & CATm & PRCm & COMm & FULm & CUSm & OPSm -.-> j1
+```
+
+Rules: one schema has exactly one owning area; a module reads another module's data only through a facade or an `rm_*` read view that the **owner** publishes (X-25). Framework tables (JobRunr, ShedLock, Spring Session, Bucket4j, outbox) are infrastructure owned by `shared` and have a separate Flyway location. `[Proposal]` per-profile DB roles: `api` has no `DELETE` on money tables; `worker` has no access to `admin.*` credentials.
+
+## 21.4 Job and event graph
+
+```mermaid
+flowchart LR
+    subgraph api[api profile]
+        C[Controllers]
+    end
+    subgraph worker[worker profile]
+        JR[JobRunr server]
+        L[Listeners]
+    end
+    subgraph pg[PostgreSQL]
+        Q[(jobrunr tables)]
+        EP[(event publication registry)]
+        OB[(outbox)]
+        IN[(webhook inbox)]
+    end
+    C -->|enqueue| Q
+    C -->|publish event in tx| EP
+    C -->|webhook insert| IN
+    JR --> Q
+    JR -->|process| IN
+    L --> EP
+    JR --> OB
+    OB -->|HMAC| ST[Storefront]
+    JR -->|SunskyGateway only| SK[Sunsky]
+    JR --> RZ[Razorpay fetch/refund]
+    JR --> MS[MSG91 / SES]
+```
+
+---
+
+# 22. Redis / Valkey and cache evaluation (per use case)
+
+> **Position `[Decision]`, restated from D-06 and Plan §22.2:** Launch has **no Redis/Valkey**. This section evaluates each possible use so the Scale-tier decision is made on evidence. Nothing here introduces Redis. Where a use is rated "Valkey at Scale", the trigger is a measured failure of the PostgreSQL or Caffeine design, not preference. Plan §23.3 item 4 conflicts with this (X-29) and is read as Scale-tier.
+
+Common failure rule: Valkey, if ever added, is a **cache and rate-limit accelerator, never the source of truth**. Its loss must degrade performance, not correctness or money.
+
+| # | Use case | Why it is considered | PostgreSQL / in-process alternative (Launch design) | Structure and key naming if Valkey were used | TTL | Invalidation | Failure behaviour with Valkey down | Scope | Recommendation |
+|---|---|---|---|---|---|---|---|---|---|
+| RD-1 | HTTP session store | Spring Session on Redis is common | **Spring Session JDBC** (D-06). Sessions here are staff and OTP-lookup only (no customer accounts at Launch), so volume is tiny | Hash `lux:sess:{id}` | idle timeout | delete on logout | Users logged out if not persisted | L: PG. S: not needed | **Not Redis.** PostgreSQL |
+| RD-2 | Rate limiting / abuse buckets | Atomic counters, low latency | **Bucket4j with the PostgreSQL backend** (D-06). Launch traffic is low; OTP and request endpoints are the sensitive ones | `lux:rl:{scope}:{key}` token bucket via Lua | bucket window | none | Fail **closed** for OTP/auth, **open with logging** for read endpoints | L: PG. S: only if the bucket table shows lock contention under T-NEW load | **Not Redis at Launch.** Revisit at Scale with a measured contention number |
+| RD-3 | OTP codes / challenges | Short TTL keys are natural in Redis | `customer.otp_challenge` row with hashed code, attempts, expiry; a cleanup job | `lux:otp:{contactHash}` | 5 to 10 min `[Open]` | on verify | Users cannot log in to lookup | L | **PostgreSQL.** The row is also the audit trail |
+| RD-4 | Idempotency keys | Fast duplicate detection | `IdempotencyInterceptor` stores key + request hash + response in PostgreSQL for 24 h, same transaction as the effect | `lux:idem:{key}` | 24 h | none | A duplicate could be double-processed if the cache is lost: **unacceptable for money** | L | **PostgreSQL only, never Redis** (correctness) |
+| RD-5 | Job queue | Sidekiq-style | **JobRunr on PostgreSQL** (D-06) with ShedLock for singletons | n/a | n/a | n/a | n/a | L | **PostgreSQL** |
+| RD-6 | Distributed locks | Locks across instances | ShedLock (PostgreSQL) and row-level locks / advisory locks | `lux:lock:{name}` | lease | release | Two workers may run a singleton job | L | **PostgreSQL** |
+| RD-7 | Product / listing read cache | Reduce DB load on hot pages | Next Cache Components + Cloudflare cache (frontend) in front; **Caffeine** in the backend for menu, settings, FX, flags | `lux:pdp:{id}:{variant}` JSON | 60 s to 5 min | tag events from `ProductPublished`/`PriceChanged` | Slower but correct (read PostgreSQL) | L: Caffeine + CDN. S: Valkey only if multi-instance Caffeine gives inconsistent prices between instances | **No Redis at Launch.** If it comes, cache **only** public read models |
+| RD-8 | Cart | Fast cart ops | `cart.cart` rows (server-side from Launch; must survive restarts and be auditable) | Hash `lux:cart:{id}` | 30 d `[Open]` | on order | Lost carts | L | **PostgreSQL** (state, not cache) |
+| RD-9 | Price and availability read model | Hot reads, REQ-12 freshness | Compute on read from `pricing.variant_price`; `{expire:0}` tag on change; at most a materialised `rm_*` | `lux:price:{variant}` | ≤ 5 min | `PriceChanged` | Falls back to DB | L: no. S: maybe | **No** at Launch. A stale price is a money risk: if cached at Scale, TTL ≤ 60 s and always re-verified at checkout |
+| RD-10 | Search | Typeahead speed | PostgreSQL FTS + `pg_trgm` behind `SearchPort` (D-07). Meilisearch only if T-08 fails | n/a | n/a | n/a | n/a | L | **Not Redis.** (Redis search is a different decision from Meilisearch; neither at Launch) |
+| RD-11 | Pub/Sub or event bus | Cross-instance notifications | Spring Modulith event publication registry in PostgreSQL + outbox | channel `lux:evt:*` | n/a | n/a | Lost events | L | **PostgreSQL.** Pub/Sub is not durable |
+| RD-12 | Revalidation batching | Debounce tags | Outbox table + a single scheduled sender | set `lux:tags:pending` | 2 s window | n/a | Pages stale until TTL | L | **PostgreSQL outbox** |
+| RD-13 | Feature flags / settings | Fast reads | `ops.admin` settings table + Caffeine | `lux:flag:{name}` | 30 s | on change | Defaults apply | L | **PostgreSQL + Caffeine** |
+| RD-14 | Sunsky throttle state | Shared across worker instances | Bucket4j/PG lane state in the gateway; **Launch runs one worker instance** (Plan §22) | `lux:sunsky:lane:{x}` | n/a | n/a | Could breach the 1.5 s limit with two workers | L | **PostgreSQL.** Scale: re-evaluate if more than one worker is needed |
+| RD-15 | Staff dashboards/reports | Cached aggregates | `rm_*` views refreshed by job | `lux:rpt:{name}` | minutes | job | Slow report | L | **PostgreSQL** |
+
+Summary: **zero of fifteen** use cases require Redis/Valkey at Launch; **RD-2, RD-7, RD-9, RD-14** are the only candidates at Scale and each has a named measurable trigger. Adding Valkey adds: a new stateful service, a new failure mode, a new secret, a new backup/monitoring target and, for managed Valkey, a monthly cost (not quantified here: pricing is `[Open]`). Cost is therefore recorded as a reason to defer, not as a number.
+
+## 22.1 Cache architecture (all layers)
+
+```mermaid
+flowchart TB
+    U[Browser] --> CF[Cloudflare edge cache]
+    CF --> NX[Next server<br/>Cache Components, tags]
+    NX -->|server fetch| API[Backend api]
+    API --> CAF[Caffeine<br/>menu, flags, FX, settings]
+    API --> PG[(PostgreSQL<br/>source of truth + rm_ views)]
+    API -.->|Scale tier only, evidence required| VK[(Valkey)]
+    OBX[(outbox)] --> SND[revalidation sender] -->|HMAC /api/revalidate| NX
+    PG --> OBX
+    IMG[imgproxy] --> CF
+    classDef opt stroke-dasharray: 5 5
+    class VK opt
+```
+
+---
+
+# 23. Threat register
+
+> Threat IDs `TH-nn`. "Control" is what the design already requires; "Proposed" is added here. Status: **Designed** (in this blueprint pair), **Existing** (in the repo today), **Open**. Likelihood/impact are qualitative (L/M/H) `[Assumption]`: they were not measured.
+
+| ID | Asset | Threat / actor | Vector | L | I | Existing control (EXISTS in repo) | Designed control | Residual / open | Tests |
+|---|---|---|---|---|---|---|---|---|---|
+| TH-01 | Sunsky credentials | Leak of key/secret | Commit, log, fixture, error | M | H | `.gitleaks.toml` rule (EXISTS); `.env.example` has empty values | Secrets manager; masking in `shared.security`; `NoSecretInLogsTest`; `security.yml` runs gitleaks | `security.yml` is a placeholder | `NoSecretInLogsTest` |
+| TH-02 | Supplier orders | Accidental or malicious live `createOrder` | Code path, flag, config drift | L | H | Rule 4 in AGENTS.md; `SUNSKY_CREATE_ORDER_ENABLED=false` in `.env.example` | Connector absent from Launch build; `NoLiveCreateOrderTest`; pipeline check on prod config (X-24, REQ-28) | Test class not yet written | `NoLiveCreateOrderTest` |
+| TH-03 | Customer data | OTP brute force / enumeration | `/lookup/otp/*` | H | M | none | Turnstile; Bucket4j; fixed-time responses; attempts cap; no existence hints | Limits `[Open]` | OTP brute-force and enumeration tests |
+| TH-04 | Payments | Forged webhook | `POST /webhooks/razorpay` | M | H | none | HMAC-SHA256 on raw body, constant-time compare, inbox dedupe | Needs raw-body filter order | Bad-signature and replay tests |
+| TH-05 | Payments | Client claims success | `verify` endpoint abuse | M | H | none | Order PAID only from verified server data (webhook or fetch) | — | Order-state tests |
+| TH-06 | Money | Price tampering | Client sends price | M | H | none (demo computes totals client-side: `StoreContext.tsx`) | Backend computes all totals; DTOs carry no client price | Demo code must not ship | Contract test: request has no price field |
+| TH-07 | Margin | Supplier price/ID leak | Public DTO / bundle | M | H | **Present in demo bundle** (`supplierPriceUsd`, `supplierProductId`, X-31) | DTO allow-list; mocks removed before deploy | Until removal, never deploy the demo publicly | `NoSupplierFieldInPublicDto` test |
+| TH-08 | Cache integrity | Forged revalidation | `/api/revalidate` | L | M | `REVALIDATE_HMAC_SECRET` named in both `.env.example` | HMAC + 5 min window + tag allow-list | — | Signature, stale, bad-tag tests |
+| TH-09 | Admin console | Admin reachable on public host | Routing | M | H | none | `proxy.ts` 404 off `admin.`; Cloudflare Access; TOTP; per-method `can()` | `proxy.ts` NEW | Host-rule test |
+| TH-10 | Staff accounts | Account takeover | Phishing, credential stuffing | M | H | none | Access + TOTP; short sessions; audit; sensitive-action re-auth | — | Auth tests |
+| TH-11 | Browser | XSS via product HTML | Supplier `descriptionHtml` | H | M | none | OWASP sanitizer at ingest; allow-list renderer; CSP (X-23) | CSP strategy open | Sanitiser corpus test |
+| TH-12 | Browser | CSP too weak (`unsafe-inline`) | Nonce vs cache conflict (X-23) | M | M | none | Split CSP policy: nonce on dynamic families; hash/SRI approach evaluated for cached ones (frontend §F.2) | **Open decision** | CSP header tests; browser check |
+| TH-13 | Infrastructure | SSRF | Image fetch, webhook URL | M | H | none | Fetch only from Sunsky image hosts allow-list; block private ranges; no user-supplied URLs fetched | — | SSRF tests |
+| TH-14 | Storage | Zip-slip / zip bomb | Sunsky image zips | M | M | none | `SafeZipReader` limits (D.12) | Limits `[Open]` | Malicious archive fixtures |
+| TH-15 | Availability | Sunsky throttle or ban | Over-request | M | M | none | One lane gateway, adaptive interval, breaker | Quota unknown (S-13/S-14) | Throttle simulation |
+| TH-16 | Integrity | Unsigned Sunsky callback | Spoofed `/webhooks/sunsky/...` | H | L | none | Path token; hint-only; refresh by read | — | Spoof test |
+| TH-17 | Data protection | PII in logs | Logging request bodies | M | M | none | Structured logging; masking; ArchUnit/regex checks | — | `NoSecretInLogsTest` |
+| TH-18 | Supply chain | Malicious or abandoned dependency | npm/Maven | M | H | Dependabot (EXISTS) | Lockfiles; `--frozen-lockfile` (EXISTS in `ci-frontend`); SCA scan in `security.yml` | Scan not wired | CI |
+| TH-19 | Database | Injection | Dynamic SQL | L | H | none | Spring Data JDBC and `JdbcClient` with parameters only; sort fields from an allow-list | — | SQL-injection tests |
+| TH-20 | Idempotency | Double charge/order | Double click, retry | M | H | none | `Idempotency-Key` + DB unique constraint + provider receipt | — | `PlaceOrderIdempotencyTest` |
+| TH-21 | Backups | Data loss | Corruption, delete | L | H | none | PITR single-AZ, RTO 4 h / RPO 5 min (Plan); quarterly restore test | Multi-AZ is C-42 | Restore drill |
+| TH-22 | Privacy | DPDP request mishandled | Erasure vs retention (invoices) | M | M | none | Erasure workflow keeps tax records per law; counsel decides | Counsel `[Open]` | Workflow tests |
+
+---
+
+# 24. Failure-scenario matrix
+
+> "Never auto-retry an operation with an uncertain external side effect" applies to rows 3, 4 and 9. Alerts are named from Plan §22's alert list conceptually; exact thresholds are `[Open]`.
+
+| # | Failure | Detection | System behaviour | Recovery | Consistency guarantee | Files / classes (PROPOSED unless noted) | Tests | Alert |
+|---|---|---|---|---|---|---|---|---|
+| 1 | PostgreSQL down | `/health` fails; connection errors | `api` returns 503 problem; storefront serves cached HTML for cached families; checkout unavailable | Restore/failover (single-AZ PITR) | No partial writes (transactions) | `HealthController` | Chaos test | DB-down page |
+| 2 | Sunsky unreachable or HTML/empty reply | Envelope parser classifies | Gateway breaker opens; sync pauses with checkpoint; storefront unaffected (mirror) | Auto half-open probe | Checkpointed; no partial merge | `Envelope`, `SunskyGateway` | WireMock fault tests | Sync stale > N h |
+| 3 | Quote call times out | Timeout | Request stays `QUOTE_PENDING`; **no re-send until the first outcome is known** (read) | Staff retry or customer waits | One quote per request | `quote` | Timeout test | Quotes pending |
+| 4 | Razorpay create-order unknown outcome | Timeout after send | Attempt marked `UNKNOWN`; fetch by receipt to learn the truth; never create a second | Reconcile job | Exactly one payment order per `order_no` | `PaymentFacade` | Fault tests | Unknown attempts |
+| 5 | Webhook delivered twice / out of order | Inbox unique key | Second ignored; state machine rejects regressions | none | Idempotent | `webhook_inbox` | Replay test | — |
+| 6 | Webhook never arrives | Reconciliation job finds pending > N min | Fetch payment status | Auto | Eventually consistent | `ReconcilePaymentsJob` | Test | Unreconciled > N |
+| 7 | Revalidation call fails | Outbox row not delivered | Retry with backoff; TTL bounds staleness | Auto | At-least-once | outbox sender | Test | Outbox age |
+| 8 | Storefront down | Health, Cloudflare | Backend unaffected; revalidation retries | Redeploy | — | — | — | Uptime check |
+| 9 | Refund outcome unknown | Timeout | Mark `UNKNOWN`; reconcile by read | Staff review | No double refund | `refund` | Test | Unknown refunds |
+| 10 | Duplicate place-order | Same key | Same response | none | Idempotent | `IdempotencyInterceptor` | `PlaceOrderIdempotencyTest` | — |
+| 11 | Job crashes mid-batch | JobRunr failure | Retry from checkpoint; idempotent handlers | Auto | At-least-once | jobs | Crash test | Failed jobs |
+| 12 | Two workers run a singleton | ShedLock | One acquires | none | Single runner | `@SchedulerLock` | Test | — |
+| 13 | Disk or storage full | Metrics | Media fetch pauses | Expand | — | media | — | Storage alarm |
+| 14 | FX rate stale | Age check | Prices frozen at last good + guardrail trip; staff alert | Staff | Prices never computed from stale-unknown | `pricing` | Test | FX age |
+| 15 | Price guardrail trip | Domain rule | Publish held; staff review | Staff | No unsafe price live | `Guardrail` | Test | Guardrail count |
+| 16 | Image pipeline poison file | Limits | Skip + log + flag asset | Staff | Product keeps placeholder | `SafeZipReader` | Fixture | Media failed |
+| 17 | Bad deploy | Smoke test | Roll back application; migrations additive | Rollback | Expand-and-contract | CD | Smoke | Deploy failed |
+| 18 | OTP provider down | Send failure | User sees a generic retry message; staff alert | Retry later | No code stored if send failed? **Store, but not counted as attempt** `[Open]` | `NotificationFacade` | Test | SMS failure rate |
+
+---
+
+# 25. Technology decision register and architectural decision register
+
+## 25.1 Method
+
+Entries use the labels `[CONFIRMED]` (in the repository today), `[EXISTING]` (on disk), `[PROPOSAL]`, `[ASSUMPTION]`, `[OPEN]`, `[DEPRECATED]`. "Verified" says what was actually checked; **registry existence is not compatibility**.
+
+## 25.2 Verified dependency versions (Maven Central / npm, checked with network calls during the deep-dive)
+
+| Artefact | Version found | State | Note |
+|---|---|---|---|
+| `spring-boot-starter-parent` | 4.2.0 | `[EXISTING]` in `backend/pom.xml` | Also current release |
+| `spring-modulith-bom` | 2.2.0 | `[EXISTING]` property | |
+| `jobrunr` / `jobrunr-spring-boot-4-starter` | 9.1.0 | `[PROPOSAL]` | Corrects COR-1 |
+| `shedlock-spring` | 7.12.0 | `[PROPOSAL]` | |
+| `flyway-core`, `flyway-database-postgresql` | 13.14.0 | `[PROPOSAL]` | PostgreSQL 18 support in this Flyway line **not verified** |
+| `springdoc-openapi-starter-webmvc-ui` | 3.3.0 | `[PROPOSAL]` | Corrects COR-3 |
+| `testcontainers`, `testcontainers-postgresql` | 2.0.5 | `[PROPOSAL]` | Corrects COR-2 |
+| `wiremock-standalone` | 3.13.2 stable, 4.0.0-beta.44 latest | `[OPEN]` | TD-7 |
+| `wiremock-spring-boot` | 4.4.3 | `[OPEN]` | |
+| `bucket4j_jdk17-postgresql` | 8.23.0 | `[PROPOSAL]` | |
+| `spring-session-jdbc` | 4.2.0 | `[PROPOSAL]` | |
+| `micrometer-registry-cloudwatch2` | 1.18.0 | `[PROPOSAL]` | |
+| `sentry-spring-boot-4-starter` | 9.0.0-alpha.1 | `[OPEN]` | Latest is an **alpha**; vendor choice not made |
+| `spotbugs-maven-plugin`, `spotless-maven-plugin`, `jacoco-maven-plugin`, `archunit-junit5`, `owasp-java-html-sanitizer` | 4.10.5.0, 3.12.0, 0.8.16, 1.5.1, 20261110.1 | `[PROPOSAL]` | |
+
+## 25.3 Technology decisions
+
+| ID | Decision | Recommendation | Alternatives | Trade-offs | Cost (indicative `[Assumption]`) | Scope | Verification status |
+|---|---|---|---|---|---|---|---|
+| TD-1 | Application style | Modular monolith, `api` + `worker` profiles, one jar (D-01 family) `[CONFIRMED]` | Microservices | Simplicity vs independent scaling | Lowest ops | L | Skeleton exists; Modulith test exists |
+| TD-2 | Database | PostgreSQL 18 + Flyway `[DECISION]` | MySQL, managed NoSQL | One store for jobs, sessions, search, buckets | One managed DB | L | Image in compose; no migration |
+| TD-3 | Data access | Spring Data JDBC + `JdbcClient`, no JPA `[DECISION]` | JPA/Hibernate | Explicit SQL vs less boilerplate | none | L | Not started |
+| TD-4 | Jobs | JobRunr + ShedLock on PostgreSQL | Quartz, Redis queue, SQS | Fewer moving parts | JobRunr license tier: **not verified** | L | Version exists; boot-4 starter exists |
+| TD-5 | Search | PostgreSQL FTS + `pg_trgm` behind `SearchPort`; Meilisearch only if T-08 fails (D-07) | Elasticsearch, OpenSearch | Quality vs ops | none at L | L | T-08 not run |
+| TD-6 | Cache | Caffeine + CDN at Launch; Valkey Scale only (D-06, section 22) | Redis at Launch | Complexity | none at L | L/S | Section 22 |
+| TD-7 | Test HTTP stubbing | WireMock 3.13.2 stable `[PROPOSAL]` (4.0.0-beta.x is the only 4.x) | WireMock 4 beta, MockServer | Stable API vs future alignment | none | L | Existence only |
+| TD-8 | Observability | Micrometer → CloudWatch; Sentry vendor open | Datadog, Grafana stack | Cost vs depth | `[OPEN]` | L | Existence only; Sentry Boot-4 starter is alpha |
+| TD-9 | Object storage | `ObjectStoragePort`: RD-2 default / S3 | MinIO in prod | Egress cost | `[OPEN]` | L | MinIO in compose for dev |
+| TD-10 | Auth | Staff: Cloudflare Access + TOTP; shoppers: OTP lookup; no accounts at Launch (D-41) | Auth0/Keycloak | Scope | none | L | Design only |
+| TD-11 | Payments | Razorpay; no COD at Launch | Others | India UPI coverage | provider fees | L | Not integrated |
+| TD-12 | IaC | OpenTofu under `infra/terraform` | Terraform | License | none | L | `.gitkeep` only |
+
+## 25.4 CI quality gates (current vs target)
+
+| Gate | Today | Target | Where |
+|---|---|---|---|
+| Lint, typecheck, build (frontend) | **Run** by `ci-frontend.yml` | keep | EXISTS |
+| Frontend unit and component tests | Missing (X-34) | Vitest or equivalent `[OPEN]` | NEW |
+| Backend compile + `ModularityTests` | Not run in CI (`ci-backend.yml` placeholder) | run on PR | NEW |
+| Architecture tests (`AreaBoundaryTest`, `NoLiveCreateOrderTest`...) | Not written | run on PR | NEW |
+| Contract: OpenAPI regenerate and diff | Missing | fail on diff | NEW |
+| Secret scan | Config exists, not wired | `security.yml` | NEW |
+| SCA / dependency audit | Dependabot only | add | NEW |
+| E2E (Playwright) | Config only | smoke on PR | NEW |
+| Load (k6) | Placeholder | nightly | NEW |
+
+## 25.5 Architectural decision register (ADR-style index; none is approved by the Owner)
+
+| ADR (proposed number) | Subject | Label | Source | Needs |
+|---|---|---|---|---|
+| ADR-P1 | Modular monolith with `api`/`worker` profiles | `[CONFIRMED]` skeleton | Plan §8, repo | Owner ratification |
+| ADR-P2 | No Redis/Valkey before Scale (X-29) | `[DECISION]` D-06 | Plan §22.2 | Tech-lead ADR |
+| ADR-P3 | `createOrder` absent from Launch build (X-24) | `[CONFIRMED]` rule | AGENTS rule 4 | none |
+| ADR-P4 | Split CSP strategy (X-23) | `[OPEN]` | Bundled Next docs | Tech lead + Owner |
+| ADR-P5 | Reporting views contract `rm_*` (X-25) | `[PROPOSAL]` | blueprint | Tech lead |
+| ADR-P6 | Number format for requests/orders (X-26) | `[PROPOSAL]` | blueprint | Tech lead |
+| ADR-P7 | Revalidation profile `{expire:0}` vs `"max"` (X-22) | `[CONFIRMED]` docs; test pending | Next docs | LUX-040 test |
+| ADR-P8 | WireMock stable vs beta (TD-7) | `[OPEN]` | Maven | Tech lead |
+| ADR-P9 | Cache Components + `partialPrefetching` stay (existing config) | `[EXISTING]` | `next.config.ts` | compatibility spike |
+
+---
+
+# 26. Launch / Growth / Scale / Optional / Open / Not-recommended classification
+
+| Class | Components |
+|---|---|
+| **LAUNCH** | Modular monolith (`api`, `worker`); PostgreSQL 18 + Flyway; Spring Data JDBC; JobRunr + ShedLock; Bucket4j (PG); Spring Session JDBC; Caffeine; `SunskyGateway` (read-only lanes); catalogue sync, publish rules, pricing, GST; cart, import request/quote, checkout, Razorpay, webhooks; OTP lookup; staff console with Access + TOTP; object storage + imgproxy + Cloudflare; Micrometer + logs; WireMock-based tests; Turnstile |
+| **GROWTH** | `createOrder` live connector (LUX-084, Owner approval C-23); customer accounts (LUX-086); coupons (SF-14); reviews; marketing alerts; enrichment (LUX-083); WhatsApp (WH-05); COD (C-04) |
+| **SCALE** | Valkey (RD-2, RD-7, RD-9, RD-14, only with evidence); Meilisearch (only if T-08 fails); Multi-AZ database (C-42); read replica; second worker; dedicated search |
+| **OPTIONAL** | OpenTelemetry full tracing sink; Sentry; Grafana stack (`compose.observability.yml` exists, empty); k6 nightly |
+| **OPEN DECISION** | CSP strategy (X-23); reporting views (X-25); request-number format (X-26); WireMock beta vs stable; Sentry vendor; permission names (Q-H3 remainder); OTP limits |
+| **NOT RECOMMENDED** | Kafka or other brokers; Elasticsearch/OpenSearch; Kubernetes; microservices; GraphQL; JPA/Hibernate (conflicts with D-03); Redis at Launch (X-29) |
+
+---
+
+# 27. Additional diagrams
+
+Diagrams not already in section 14: module graph, database ownership, job/event graph and cache architecture are in 21.2, 21.3, 21.4 and 22.1. Deployment and Sunsky/payment views follow. The authentication/authorization flow is in the shared integration section (CAI.5) and the payment lifecycle in CAI.6.
+
+## 27.1 Deployment and infrastructure (Launch tier, per Plan §22)
+
+```mermaid
+flowchart TB
+    subgraph edge[Cloudflare]
+        DNS[DNS + WAF]
+        CDN[Cache]
+        ACC[Access for admin.luxtronics.in]
+    end
+    subgraph app[Single region, single AZ]
+        NX[Storefront: Next Node server]
+        API[Backend api]
+        WK[Backend worker x1]
+        IMG[imgproxy]
+        PG[(PostgreSQL 18 + PITR)]
+        OS[(RD-2 / S3 object storage)]
+    end
+    DNS --> CDN --> NX
+    DNS --> ACC --> NX
+    CDN --> IMG
+    NX --> API
+    API --> PG
+    WK --> PG
+    API --> OS
+    WK --> OS
+    IMG --> OS
+    WK --> SK[Sunsky Open API]
+    API --> RZ[Razorpay]
+    API --> MS[MSG91 / SES]
+```
+
+Single-AZ, one worker and no Valkey are Launch decisions (Plan §22.2); Multi-AZ is C-42.
+
+## 27.2 Sunsky integration graph
+
+```mermaid
+flowchart LR
+    JOBS[Jobs J1..J15] --> LN{Lane scheduler<br/>1 request / ~1.5 s}
+    LN --> BR[Circuit breaker]
+    BR --> SGN[Signer: MD5 sorted values + @ + secret]
+    SGN --> HTTP[POST form-encoded]
+    HTTP --> ENV[Envelope parser<br/>HTTP 200 for errors; empty message = throttle]
+    ENV --> LOG[(api_call_log)]
+    ENV --> STG[(staging tables)]
+    STG --> MRG[Merge + checkpoint + overlap re-scan]
+    CB[WH-03 unsigned callback] -->|hint only| RSO[RefreshSupplierOrder]
+    RSO --> LN
+    NOC[createOrder] -. absent in Launch build .-> LN
+```
+
+---
+
+# 28. Cross-Application Integration Architecture
+
+This section is the **shared** integration contract between the frontend and the backend blueprints. The text from the next heading to the end of the section is identical in both documents.
+
+> Added by the architecture deep-dive. Everything below is a **design**, labelled with the canon's labels. It repeats no decision from the Plan and changes none. Where it adds a proposal (`[Proposal]`) it says so. Nothing in this section was executed or built.
+>
+> Source of truth for every identifier: the shared canon (SF/WH/AD ids, module map, cache tags), Plan §20, §26, §27 and the conflict register. If this section and the shared canon disagree, the canon wins.
+
+## CAI.1 Applications and their boundaries
+
+| App | Where it runs | Repository path | Status today | Talks to |
+|---|---|---|---|---|
+| Storefront (public) | Next.js 16 Node server behind Cloudflare, host `luxtronics.in` | `apps/storefront` | **EXISTS — PARTIALLY IMPLEMENTED**: a client-only demo island (`app/[[...slug]]/ClientApp.tsx` loads `src/App.tsx` with `ssr:false`); no real API call is made | Backend `/api/v1`, Cloudflare, imgproxy (image URLs only) |
+| Staff console | `(admin)` route group of the **same** Next app, host `admin.luxtronics.in` only (D-10) | `apps/storefront/src/app/(admin)` | **NEW** (not on disk) | Backend `/admin/api/v1` |
+| Backend `api` profile | Spring Boot jar, `api` profile | `backend/app` | **EXISTS — PARTIALLY IMPLEMENTED**: application class, 8 `package-info.java`, one architecture test; no controller, no table | PostgreSQL, Razorpay, MSG91, SES, object storage |
+| Backend `worker` profile | Same jar, `worker` profile (JobRunr, ShedLock) | `backend/app` | **NEW** behaviour; profile file exists but is empty | PostgreSQL, Sunsky (only through `SunskyGateway`), object storage |
+| Sunsky client library | Plain Java module used by `supplier` | `backend/sunsky-client` | **EXISTS (empty)** | Sunsky Open API |
+| Generated API client | Workspace package | `packages/api-client` | **EXISTS — PARTIALLY IMPLEMENTED**: `openapi.json` has empty `paths`; `schema.d.ts` is generated, never edited by hand | Used by storefront only |
+| Shared UI / utils / config | Workspace packages | `packages/{ui,utils,config}` | `ui`, `utils` placeholders; `config` has tsconfig bases and a Tailwind theme file | Storefront |
+| E2E | Playwright | `e2e/` | **EXISTS (config only)** | Storefront + backend on staging |
+
+**One writer rule `[Decision]`:** the storefront never reads or writes PostgreSQL, never holds the Sunsky credentials, never computes money, tax, availability or ETA. The browser never calls the backend directly except for the client islands named in CAI.2, and then only the public SF endpoints with the guest cookie.
+
+## CAI.2 Integration matrix (who calls whom, with what, and what fails)
+
+| # | From → To | Channel | Auth | Carries | Idempotent? | Failure behaviour (caller) | Scope |
+|---|---|---|---|---|---|---|---|
+| 1 | Browser → Storefront (Next) | HTTPS via Cloudflare | none / cookies | HTML, RSC payloads, static assets | n/a | Cloudflare serves stale cached HTML only for cache-tagged public pages | L |
+| 2 | Storefront server → Backend `/api/v1` (RSC, route handlers, server actions) | HTTPS, JSON, `API_BASE_URL` | public endpoints; guest cookie forwarded by the server | SF-01..SF-33 reads | GET yes | Read timeout (`[Proposal]`, value to be set by load test) then error boundary or last cached render; no retry on writes | L |
+| 3 | Browser island → Backend `/api/v1` | HTTPS, JSON, `NEXT_PUBLIC_API_BASE_URL`, CORS allow-list | guest cookie, `Idempotency-Key` on creating POSTs | price/ETA island, pincode check, cart, checkout, OTP | POST only with key | Inline error from the RFC 9457 problem; user can retry the same key | L |
+| 4 | Backend → Storefront `POST /api/revalidate` | HTTPS | `X-Lux-Timestamp` + `X-Lux-Signature` = HMAC-SHA256(`timestamp + "." + body`), secret `REVALIDATE_HMAC_SECRET`; reject if older than 5 min | up to 500 cache tags per call, batched every 2 s | Yes (`revalidateTag` is idempotent) | Outbox row retried with backoff; the TTL (`cacheLife`) is the safety net, so a missed call never leaves a page stale forever | L |
+| 5 | Staff browser → Staff console → Backend `/admin/api/v1` | HTTPS on the API host | Cloudflare Access + staff session cookie (host-only on the API host, `Path=/admin/api`, `SameSite=Strict`, X-28) + TOTP + permission check per facade call | AD-01..AD-14 | writes carry `Idempotency-Key` for bulk actions | Problem JSON; a 401 sends the staff user to `/admin/login` | L |
+| 6 | Backend → Razorpay | HTTPS | key id + secret (server only) | create order, fetch payment, refund | create-order with receipt = our `order_no`; refund with our idempotent request key | Never blind-retry a call whose outcome is unknown: record `payment_attempt` as `UNKNOWN`, reconcile by fetch (CAI.6) | L |
+| 7 | Razorpay → Backend `POST /webhooks/razorpay` (WH-01) | HTTPS | HMAC-SHA256 of the raw body | payment events | Inbox table keyed by event id | Always 2xx after durable insert; processing is a job | L |
+| 8 | Backend → MSG91 / SES | HTTPS / SMTP-API | provider secrets (server only) | OTP SMS, order email | per-send dedupe key | Delivery log; one provider failure never blocks order commit | L |
+| 9 | MSG91 → Backend (WH-04), Shiprocket → Backend (WH-02) | HTTPS | provider secret / shared-secret header | delivery and shipment status | Inbox + dedupe | 2xx after insert | L |
+| 10 | Worker → Sunsky (through `SunskyGateway` only) | HTTPS POST form-encoded, MD5-signed | Sunsky key/secret (server only; Appendix C names) | list, detail, categories, price+freight, balance, bills, image change list | reads only at Launch | No retry on non-idempotent calls; throttle (empty-message error) triggers adaptive interval; `createOrder` does **not exist** in the Launch build (AGENTS rule 4, REQ-28, D-40) | L |
+| 11 | Sunsky → Backend (WH-03) | HTTPS | **unsigned** (path token, rate and size limits) | shipped / cancelled / tracking hint | Treated as a hint only | Queues `RefreshSupplierOrder`; never trusted as state | L |
+| 12 | Backend → object storage (R2/S3) | HTTPS | server credentials / pre-signed URLs | image originals, derivatives, return photos, invoices | key = content hash | Retry job; image fetch queue is checkpointed | L |
+| 13 | Browser/Cloudflare → imgproxy | HTTPS | URL signature (server signs, `catalog.media`) | image derivatives | n/a | Fallback image; no hot-linking of third-party hosts | L |
+| 14 | Backend → PostgreSQL | JDBC | per-profile DB roles `[Proposal]` | all state, jobs, sessions, rate-limit buckets, outbox | transactional | Fail closed; `/health` red | L |
+| 15 | Backend → Valkey | — | — | **not present at Launch** (D-06; see backend blueprint section 22 (Redis/Valkey evaluation)) | — | — | S (only if a benchmark or failure test justifies it) |
+
+## CAI.3 API contract ownership
+
+| Contract | Owner (single writer) | Format | Consumers | Change rule |
+|---|---|---|---|---|
+| Public storefront API (SF-01..SF-33) | Backend, one controller per area (`web` sub-package) | OpenAPI 3.1 produced from code by springdoc `[Proposal: tool]`, exported by `infra/scripts/export-openapi.sh` (**EXISTS, placeholder**) | `packages/api-client` | Additive changes only inside `/api/v1`; a breaking change is a new path version and an ADR (Plan §26.1) |
+| Staff API (AD-01..AD-14) | Backend `ops.admin` and each owning area | OpenAPI, separate document | storefront `(admin)` group, via the same generated client with a second base URL | Same |
+| Webhooks (WH-01..WH-05) | Backend | Provider formats; verified, never generated | Providers | Provider contract; fixtures under `backend/app/src/test/resources/wiremock` (**EXISTS, empty**) |
+| Revalidation call | **Storefront** defines the receiving contract; **backend** implements the sender | HMAC, JSON `{tags:[...]}` | Backend → storefront | Shared canon is the specification |
+| Generated TypeScript types | Generated; **never hand-edited** (AGENTS rule 7) | `packages/api-client/src/schema.d.ts` | Storefront | Regenerate; a CI step must fail if the committed file differs from regeneration `[Proposal]` |
+| Error contract | Backend `shared.problem` | RFC 9457 + `code` registry | Storefront maps `code` to copy | New code = backend ticket + storefront copy ticket |
+
+Drift control `[Proposal]`: (1) the backend publishes `openapi.json` as a CI artefact; (2) the frontend CI regenerates `schema.d.ts` and fails on diff; (3) contract tests (WireMock stubs built from the same OpenAPI) run in the storefront's e2e. None of these three steps exists today: `ci-backend.yml` and `e2e-pr.yml` are `workflow_dispatch` placeholders and `ci-frontend.yml` has no test step.
+
+## CAI.4 Shared DTOs and where they live
+
+There is **no shared Java/TypeScript source**. DTOs are *generated* in one direction: backend Java records → OpenAPI → TypeScript types in `@lux/api-client`.
+
+| DTO family | Defined in (backend) | Appears in (frontend) | Rule |
+|---|---|---|---|
+| `Money` `{amountPaise, currency, display}` | `shared.money` | Price components render `display`; they never format or add money | `[Decision]` money is computed only by the backend |
+| `Problem` (RFC 9457) | `shared.problem` | One `ApiError` type in the client wrapper | One mapping table `code → copy` |
+| `Page<T>` / cursor `{items, nextCursor}` | `shared.web` cursor codec | `usePaginatedQuery`-style helpers | Cursors are opaque strings |
+| Product page, listing card, menu, content blocks | `catalog` root-package records | Server components | Public field list is an allow-list; **no supplier price, supplier id, margin or raw payload ever appears** (AGENTS conduct; see finding X-31) |
+| Cart, checkout session, import request, quote | `commerce` records | Client islands + server components | Server-computed totals only |
+| Lookup session, order view, invoice link | `customer`, `commerce.order`, `pricing.tax` records | `/track` | Masked contact details |
+
+Zod (`packages/utils`, **placeholder today**) is for *form* validation in the browser. It is not a second source of truth for server DTOs. `[Decision]` in Part E of the frontend blueprint.
+
+## CAI.5 Authentication and session flow
+
+| Actor | Mechanism | Cookie / token | Lifetime | Where checked |
+|---|---|---|---|---|
+| Anonymous shopper | Guest cart | `cart_id` HttpOnly (canon); Secure and SameSite=Lax are `[Proposal]` | Plan §20 value `[Open]` for exact days | `commerce.cart` |
+| Shopper looking up an order | OTP (SMS via MSG91, email via SES) then a lookup session | HttpOnly session cookie issued by `customer.customer`; session store is PostgreSQL (Spring Session JDBC, D-06) | Short, sliding `[Open]` | Each lookup facade call |
+| Staff | Cloudflare Access in front; then username + TOTP | Host-only on API host, `Path=/admin/api`, `SameSite=Strict` (X-28) | Short; re-auth for sensitive actions | `ops.admin` `can(staff, permission)` on every facade method |
+| Machines | Webhook secrets / HMAC | none | per request | Controller filter |
+
+Customer accounts, passwords and social login are **Growth** (SF-G2, LUX-086) and must not be built before the Launch items (AGENTS rule 13).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant B as Browser
+    participant S as Storefront (Next)
+    participant A as Backend api
+    participant DB as PostgreSQL
+    participant M as MSG91 / SES
+    B->>S: GET /track
+    S-->>B: Form (Turnstile widget)
+    B->>A: POST /api/v1/lookup/otp/send (SF-22, Turnstile token)
+    A->>DB: rate-limit bucket check + create otp_challenge (hashed code)
+    A->>M: send OTP (outside the DB transaction)
+    A-->>B: 202 (no hint whether the contact exists)
+    B->>A: POST /api/v1/lookup/otp/verify (SF-23)
+    A->>DB: verify hash, attempts, expiry, then create lookup session
+    A-->>B: 204 + Set-Cookie lookup session (HttpOnly, Secure)
+    B->>A: GET /api/v1/lookup/orders/{orderNo} (SF-24, cookie)
+    A->>DB: authorise: session contact owns orderNo
+    A-->>B: order view (masked contact data)
+```
+
+Cross-app responsibilities: the storefront never stores the OTP, the session id or any token in `localStorage`; the backend never returns a different "not found" for unknown contact vs unknown order (anti-enumeration).
+
+## CAI.6 Payment flow (request-then-pay and instant checkout)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant B as Browser
+    participant A as Backend api
+    participant R as Razorpay
+    participant W as Backend worker
+    participant DB as PostgreSQL
+    B->>A: POST /checkout/sessions/{id}/place-order (SF-20, Idempotency-Key)
+    A->>DB: tx: order PENDING_PAYMENT + payment_attempt CREATED + outbox
+    A->>R: create order (receipt = order_no)  [after commit]
+    A-->>B: razorpay order id + public key id
+    B->>R: Razorpay Checkout (card/UPI/netbanking in Razorpay's frame)
+    R-->>B: payment id + signature
+    B->>A: POST /payments/razorpay/verify (SF-21)
+    A->>DB: verify signature (constant-time), mark CAPTURED_PENDING_CONFIRM
+    R->>A: POST /webhooks/razorpay (WH-01, HMAC of raw body)
+    A->>DB: inbox row (dedupe by event id) then 2xx
+    W->>DB: process inbox: order PAID, invoice job, notification job
+    W->>R: if outcome unknown: fetch payment (never blind re-capture)
+```
+
+Rules that bind both applications:
+1. **The browser's "success" is never the source of truth.** Order state moves to PAID only from the verified webhook or a server-side fetch.
+2. Import lines: **no payment link before the customer has accepted a fresh quote** (D-39, §A6). The quote carries `validUntil` and a ±3 % tolerance rule `[Decision]`; an expired quote cannot be paid (SF-17 returns a problem with code `quote.expired`).
+3. Card data never touches either of our servers (Razorpay Checkout runs in its own frame).
+4. Refunds are staff actions (AD group for orders) with an idempotency key and an audit row.
+5. COD does not exist at Launch (D-41). UPI/card/netbanking only.
+
+## CAI.7 Cart and checkout flow
+
+Cart is **server-side** from Launch (SF-10..SF-13): the browser holds only `cart_id`. The demo's `localStorage` cart (`StoreContext`, key `luxtronics_store_v2`) is **REPLACED**, not migrated (frontend blueprint section D, row 44).
+
+| Step | Storefront | Backend | State owner |
+|---|---|---|---|
+| Add to cart | Island posts SF-11 with `variantId`, `qty` | `CartFacade.addItem` validates purchasable (`CatalogFacade.isPurchasable`), snapshots no price | `commerce.cart` |
+| View cart | Server component or island calls SF-10 | Prices and ETA recomputed on read; stocked and import lines **split** | backend |
+| Pincode | Cookie `lux_pin` + SF-09 | `InventoryFacade.availability` | backend |
+| Checkout (stocked lines) | Forms with Zod; SF-18/19/20 | Totals, GST split, shipping computed server-side | `commerce.checkout` |
+| Import line | `/request` form, SF-15 | Creates request, queues quote job; quote shown via SF-16 | `commerce.checkout` + `supplier.quote` |
+
+The storefront shows `display` strings and never recomputes. The demo rule `shippingFee = 0 if subtotal>=999 else 79` in `StoreContext.tsx` is **not carried over**; shipping is a backend rule.
+
+## CAI.8 Catalogue sync flow (Sunsky → published product → storefront)
+
+```mermaid
+flowchart LR
+    SK[Sunsky Open API] -->|signed POST, throttled| GW[supplier.gateway<br/>lanes + Bucket4j + breaker]
+    GW --> SYNC[supplier.sync<br/>staging + checkpoint + merge]
+    SYNC -->|SupplierBatchApplied| CAT[catalog.catalog<br/>publish rules]
+    CAT -->|ProductPublished / Updated| PR[pricing.pricing<br/>recompute]
+    PR -->|PriceChanged| OB[(outbox)]
+    CAT --> OB
+    OB --> RV[revalidation sender<br/>batch 500 tags / 2 s]
+    RV -->|HMAC POST /api/revalidate| ST[Storefront cache tags]
+    CAT --> SRCH[catalog.search<br/>FTS + trigram]
+    CAT --> MED[catalog.media<br/>image fetch queue]
+    MED --> OS[(object storage)]
+    OS --> IMG[imgproxy] --> CF[Cloudflare]
+```
+
+Constraints that shape this flow (evidence labels from the Sunsky audit, F-numbers in `docs/v5/03`): ~1 request per 1.5 s; empty-message error means throttle; a 1,000,000-result pagination cap with silently repeated pages; batch-published changes need an overlap re-scan; the timestamp zone is unknown (S-06); no stock quantity is provided, so **the storefront must never show a stock count**.
+
+## CAI.9 Cache invalidation flow
+
+| Layer | What | Key / tag | TTL / trigger | Owner |
+|---|---|---|---|---|
+| Cloudflare | HTML for cached families, static assets, signed image URLs | URL | `s-maxage` set by Next from `cacheLife`; purge on revalidate `[Proposal]` | Storefront + edge config |
+| Next Cache Components | Server component results | tags `product:{id}`, `category:{id}`, `device:{id}`, `home`, `menu`, `content:{slug}` | `cacheLife` + `revalidateTag` | Storefront |
+| Backend in-process cache (Caffeine) | Menu, settings, FX rate, flags | key per setting | short TTL + event eviction | Owning module |
+| PostgreSQL | Source of truth, materialised read models `rm_*` `[Proposal, X-25]` | — | refresh by job | Owning module |
+
+Profile per tag class (X-22, `[Confirmed]` from bundled docs, test pending): `{ expire: 0 }` for price and availability tags so REQ-12 is met; `"max"` for content tags.
+
+```mermaid
+sequenceDiagram
+    participant J as Worker job (price recompute)
+    participant DB as PostgreSQL (outbox)
+    participant S as Revalidation sender
+    participant N as Storefront /api/revalidate
+    participant C as Cloudflare
+    J->>DB: tx: new price + outbox(tag product:18342)
+    S->>DB: poll outbox, batch up to 500 tags / 2 s
+    S->>N: POST tags, X-Lux-Timestamp, X-Lux-Signature
+    N->>N: verify HMAC, reject if older than 5 min
+    N->>N: revalidateTag(tag, {expire:0})
+    N-->>S: 200
+    S->>DB: mark delivered (else retry with backoff)
+    Note over N,C: next request is a blocking miss, then Cloudflare caches the fresh page
+```
+
+## CAI.10 Job communication
+
+Jobs never call the storefront directly. They (a) write rows, (b) publish domain events through `shared.events` (Spring Modulith event publication registry, persisted), and (c) write outbox rows that a sender delivers. JobRunr runs only in the `worker` profile; ShedLock guards `@Recurring` singletons. A job that calls an external service writes its **intent first**, commits, then calls out (no HTTP inside a transaction, backend blueprint A.4).
+
+| From | To | Mechanism | Guarantee |
+|---|---|---|---|
+| Controller (`api`) | Job (`worker`) | JobRunr enqueue in the same PostgreSQL | At-least-once; handlers idempotent |
+| Module A | Module B | `@ApplicationModuleListener` on a `shared.events` record | At-least-once, persisted publication |
+| Backend | Storefront | Outbox → HMAC call (CAI.9) | At-least-once, TTL safety net |
+| Backend | Staff | Job status rows read by AD endpoints | Poll |
+
+A job with an uncertain external side effect (for example a refund or a supplier order status) is marked `UNKNOWN` and **reconciled by a read**, never re-fired (project rule "never blindly retry").
+
+## CAI.11 Error contract
+
+All `/api/v1` and `/admin/api/v1` errors are RFC 9457 `application/problem+json`:
+
+```json
+{
+  "type": "https://luxtronics.in/problems/quote-expired",
+  "title": "Quote expired",
+  "status": 409,
+  "code": "quote.expired",
+  "detail": "This quote is no longer valid. Ask for a fresh one.",
+  "instance": "/api/v1/import-requests/RQ270115K7M2P/accept",
+  "requestId": "01J...",
+  "errors": [{ "field": "quantity", "message": "Must be at least 1" }]
+}
+```
+
+Rules (both apps): (1) `code` is stable and registered in `shared.problem`; the storefront maps `code` to copy and **never shows `detail` or any server text for 5xx**; (2) no stack trace, SQL, supplier payload or internal id in any problem; (3) `422` for validation, `409` for state conflicts, `429` with `Retry-After`, `503` when a dependency is down; (4) the storefront's `error.tsx` boundaries show a friendly state plus the `requestId`; (5) the backend logs the full cause server-side only.
+
+## CAI.12 Correlation IDs and observability
+
+| Signal | Origin | Propagation | Sink (Launch) |
+|---|---|---|---|
+| `X-Request-Id` | Storefront `proxy.ts` creates one if absent; browser islands send the one the page rendered with | Backend `RequestIdFilter` echoes it, puts it in MDC and in every problem body; worker jobs get `jobId` + the originating request id as a job parameter | Logs (CloudWatch) |
+| `traceparent` (W3C) | Storefront server → backend | Propagated into logs and traces | OpenTelemetry → CloudWatch/Sentry `[Proposal: sink]` |
+| Business ids | `order_no`, `request_no`, `variantId`, Razorpay `payment_id` | Logged as structured fields; **never** phone, email or address | Logs |
+| Metrics | Micrometer on backend; Next `instrumentation` on storefront | — | CloudWatch alarms (Plan §22 alert list) |
+
+PII rule: logs and error reports never contain customer contact data, OTPs, signatures or secrets (AGENTS rules 3 and 12). `.gitleaks.toml` (**EXISTS**) has a custom Sunsky-credential rule; the `security.yml` workflow that should run it is a placeholder today.
+
+## CAI.13 Deployment dependencies and order
+
+| Order | Unit | Depends on | Notes |
+|---|---|---|---|
+| 1 | PostgreSQL 18 (+ Flyway migrations) | none | `db/migration` is **empty today**; expand-and-contract only (AGENTS rule 8) |
+| 2 | Backend `api` and `worker` jars | DB migrated | Same artefact, two processes; `worker` can be deployed before `api` |
+| 3 | Object storage + imgproxy | none | Needed before images publish |
+| 4 | Storefront | Backend `api` reachable at build time only if a page is prerendered with data `[Proposal: avoid]`; runtime-only fetches preferred | Cache starts cold; the first requests are misses |
+| 5 | Cloudflare config (cache rules, WAF, Access for `admin.`) | DNS | `infra/terraform` is `.gitkeep` only |
+| 6 | Secrets (Appendix C names) | Secrets manager | Never in repo |
+
+Backward compatibility window: the backend must serve **N and N-1** of the OpenAPI document while a new storefront rolls out (additive-only rule, CAI.3). A storefront deploy never needs a backend deploy first for read paths already in `/api/v1`.
+
+Rollback: storefront and backend roll back independently; migrations never roll back (contract phase only after N-1 is gone).
+
+## CAI.14 Cross-application security responsibilities
+
+| Control | Storefront | Backend | Edge (Cloudflare) |
+|---|---|---|---|
+| TLS, HSTS | HSTS header | Behind TLS terminator | Terminates, redirects HTTP |
+| CSP / security headers | `next.config.ts` + `proxy.ts` (X-23 open) | JSON responses with `nosniff`, no CSP needed | Optional extra |
+| CORS | n/a | Allow-list of storefront origins only; no `*` with credentials | — |
+| CSRF | SameSite cookies; state-changing calls need `Idempotency-Key` or custom header `[Proposal]` | Verifies `Origin`/`Host` on cookie-authenticated POSTs `[Proposal]` | — |
+| Bot / abuse | Turnstile widget | Turnstile verification + Bucket4j buckets in PostgreSQL | WAF rate rules |
+| Secrets | Server-only env; only `NEXT_PUBLIC_*` reaches the browser (Turnstile site key, API base) | Secrets manager | — |
+| Admin isolation | `(admin)` only on `admin.` (D-10); 404 elsewhere via `proxy.ts` | Staff permissions on every facade method | Access policy |
+| Webhook trust | n/a | Verify before parse; unsigned Sunsky callback is a hint only | IP allow-lists where provider publishes them `[Open]` |
+| Untrusted HTML | Renders only sanitised `descriptionHtml` through an allow-list renderer | OWASP sanitizer at ingest | — |
+| Supplier data | Never receives supplier price/id | Never logs raw supplier payload | — |
+
+## CAI.15 Master integration matrix (Launch features)
+
+Columns: Feature | Frontend file (NEW unless stated) | Frontend service | API | Backend controller | Backend service | Repository | DB tables (schema) | Events/jobs | Security | Tests.
+`[Proposal]` names follow backend blueprint §B.2 and frontend blueprint §B.3 and §B.4; **none of the NEW files exists today**. DB table names are indicative until `DATABASE_SCHEMA.md` is written (Plan §10).
+
+| Feature | Frontend file | Frontend service | API | Backend controller | Backend service | Repository | DB tables | Events / jobs | Security | Tests |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Menu | `app/(shop)/layout.tsx` | `lib/api/catalog.ts` | SF-01 | `catalog.catalog.web.MenuController` | `CatalogFacade` | `store.TaxonomyRepository` | `catalog.category` | `CategoryChanged` → tag `menu` | Public, cached | Contract + render snapshot |
+| Product page | `app/(shop)/p/[slug]/page.tsx` | `lib/api/catalog.ts` | SF-03, SF-04 | `ProductController` | `ProductPageFacade` (composes pricing, inventory) | `ProductReadQueries` (JdbcClient) | `catalog.product`, `catalog.variant`, `pricing.variant_price` | `ProductPublished`, `PriceChanged` → tag `product:{id}` | Allow-listed fields only | No-supplier-field test |
+| Search | `app/(shop)/search/page.tsx` | `lib/api/search.ts` | SF-05, SF-06 | `SearchController` | `SearchFacade` via `SearchPort` | `PgSearchAdapter` | `search.document` | reindex job | Rate limit | Relevance benchmark T-08 |
+| Pincode / ETA | `components/.../PincodeCheck` | `lib/api/availability.ts` | SF-09 | `AvailabilityController` | `InventoryFacade` | inventory store | `inventory.pincode`, `inventory.eta_rule` | — | Public, rate-limited | ETA range tests |
+| Cart | `app/(checkout)/cart/page.tsx` | `lib/api/cart.ts` | SF-10..13 | `CartController` | `CartFacade` | cart store | `cart.cart`, `cart.cart_item` | — | Guest cookie | Cart idempotency |
+| Import request | `app/(checkout)/request/...` | `lib/api/requests.ts` | SF-15..17 | `ImportRequestController` | `CheckoutFacade` + `SupplierFacade.requestQuote` | checkout store | `checkout.import_request`, `checkout.quote` | `QuoteRequested`, `QuoteReceived`, quote job | Turnstile, OTP contact, idempotency | Quote tolerance tests |
+| Checkout + pay | `app/(checkout)/checkout/page.tsx` | `lib/api/checkout.ts` | SF-18..21 | `CheckoutController`, `PaymentController` | `CheckoutFacade`, `PaymentFacade` | order + payment stores | `sales.customer_order`, `sales.order_line`, `payment.payment_attempt` | outbox, invoice job | HMAC verify, constant-time | `PlaceOrderIdempotencyTest`, webhook replay |
+| Razorpay webhook | — | — | WH-01 | `RazorpayWebhookController` | `PaymentFacade` | inbox store | `payment.webhook_inbox` | processing job | HMAC raw body | Replay + bad signature tests |
+| OTP lookup | `app/track/page.tsx` | `lib/api/lookup.ts` | SF-22..27 | `LookupController` | `LookupFacade` | customer store | `customer.otp_challenge`, `customer.lookup_session` | notification job | Turnstile, buckets, anti-enumeration | OTP brute-force test |
+| Content / CMS | `app/(info)/[page]/page.tsx` | `lib/api/content.ts` | SF-30..32 | `ContentController` | `ContentFacade` | content store | `content.page`, `content.block` | `ContentPublished` → tag `content:{slug}` | Sanitised HTML | Sanitiser tests |
+| Revalidation | `app/api/revalidate/route.ts` | — | callback | (sender in backend) | outbox sender | outbox | `shared.outbox` `[Proposal]` | batch job | HMAC + 5 min window | Signature + stale tests |
+| Staff console | `app/(admin)/admin/**` | `lib/api/admin.ts` | AD-01..14 | per-area `Admin*Controller` | facades with `can()` | per area | per area + `admin.audit_log` | audit | Access + TOTP + permission | Permission matrix tests |
+
+Rows for supplier sync, media, pricing, returns, invoices follow the same pattern in backend blueprint §B.2 and the API index in section 2 and are not repeated here.
+
+## CAI.16 What this section deliberately does not decide
+
+Exact cookie lifetimes, the OTP length and attempt limits, the CSP strategy (X-23), the request-number format (X-26), the reporting-view contract (X-25) and the Valkey question (backend blueprint section 22 (Redis/Valkey evaluation)). Each remains `[Open]` with a named owner in the final section of each blueprint.
+
+
+---
+
+# 29. Quality review of the existing code and architecture, tied to files
+
+Severity: **H** blocks launch or safety, **M** must be fixed before the related feature, **L** hygiene. "Fix by" refers to a ticket family, not a date.
+
+| # | Finding | File(s) | Evidence | Sev | Fix by |
+|---|---|---|---|---|---|
+| QR-1 | `ModularityTests` is the only enforcement and no workflow runs it | `backend/app/src/test/.../ModularityTests.java`, `.github/workflows/ci-backend.yml` | Workflow is `workflow_dispatch` only | H | backend CI ticket |
+| QR-2 | Module skeleton has no facade, DTO, event or area code, so module-boundary tests can only pass trivially | `backend/app/src/main/java/in/luxtronics/*` | 8 `package-info.java` only | M | first module ticket |
+| QR-3 | `application*.yml` empty; no datasource, no profiles behaviour | `backend/app/src/main/resources` | File reads | M | LUX-078 |
+| QR-4 | Generated Modulith build output present on disk | `backend/target/generated-spring-modulith/javadoc.json`, `build/generated-spring-modulith/javadoc.json` | Present, git-ignored, untracked | L | none; close X-16 |
+| QR-5 | Compose pins no version for imgproxy | `infra/docker/compose.yml` | `imgproxy:latest` | M | LUX-NEW infra |
+| QR-6 | Local default passwords written in compose (local only) | `infra/docker/compose.yml` | File reads | L | use `.env` |
+| QR-7 | Only one workflow checks anything and it has no tests | `.github/workflows/ci-frontend.yml` | X-34 | H | CI tickets |
+| QR-8 | `CODEOWNERS` empty | `.github/CODEOWNERS` | All commented | L | when owners exist |
+| QR-9 | `packages/api-client` exports types only; no client; OpenAPI stub empty | `packages/api-client` | files | M | LUX-NEW |
+| QR-10 | Doc stubs (`ARCHITECTURE.md` etc.) have no body, so rule 11 cannot be followed yet | `docs/*.md` | stubs | M | doc ticket |
+| QR-11 | Storefront demo ships supplier price and id and fake discount data | `apps/storefront/src/types/product.ts`, `mocks/products.ts` | X-31 | H (if deployed) | remove before any public deploy |
+| QR-12 | Unused client libraries | `apps/storefront/package.json` | X-33 | L | LUX-038 |
+| QR-13 | `typescript ^5` in repo while npm latest is 7.0.2 | `apps/storefront/package.json` | npm view | L | version-pin decision `[OPEN]` |
+| QR-14 | Local images with random file names and third-party brands | `apps/storefront/public/images` | listing | M | remove with mocks |
